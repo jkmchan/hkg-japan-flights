@@ -1,0 +1,62 @@
+name: Daily HKG-Japan Flight Price Update
+
+on:
+  schedule:
+    # 02:00 UTC = 10:00 AM HKT (UTC+8) every day
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days ahead to scan (default 90)"
+        required: false
+        default: "90"
+
+permissions:
+  contents: write
+
+jobs:
+  update-flights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Fetch 3-month HKG -> Japan flight prices & build HTML
+        run: |
+          DAYS="${{ github.event.inputs.days || '90' }}"
+          python scripts/fetch_flights.py --days "$DAYS" --workers 8
+
+      - name: Commit updated data & HTML
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data.json public/index.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update HKG-Japan flight prices ($(TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M HKT'))"
+            git push
+          fi
+
+      - name: Optional direct deploy to Vercel (if secrets configured)
+        if: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"

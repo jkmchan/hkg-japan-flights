@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港飛日本・最平直航機票雷達 (FUK / KIX / NRT / HND)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --cheap-bg: #dcfce7;
+      --cheap-text: #166534;
+      --cheap-border: #86efac;
+      --good-bg: #e0f2fe;
+      --good-text: #075985;
+      --good-border: #7dd3fc;
+      --mid-bg: #fef3c7;
+      --mid-text: #92400e;
+      --mid-border: #fcd34d;
+      --high-bg: #fee2e2;
+      --high-text: #991b1b;
+      --high-border: #fca5a5;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 28px 20px 36px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+    }
+    .hero h1 {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .meta-chip {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .meta-chip strong {
+      display: block;
+      color: #ffffff;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    main {
+      padding: 24px 20px 60px;
+    }
+
+    /* Section titles */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+    }
+    .section-head:first-child { margin-top: 0; }
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Summary Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .dest-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dest-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent, var(--primary));
+    }
+    .dest-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .dest-card.active {
+      border-color: var(--accent, var(--primary));
+      background: #fcfdff;
+    }
+    .dest-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .iata-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .iata-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent, var(--primary));
+    }
+    .airport-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .avg-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .price-big {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .price-big span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .card-detail {
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-link:hover { background: #1d4ed8; }
+    .btn-link-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .btn-link-soft:hover { background: #dbeafe; }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 58px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pill:hover { border-color: #94a3b8; background: var(--surface-soft); }
+    .pill.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .select-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-reset {
+      margin-left: auto;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #475569;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #e2e8f0; color: #0f172a; }
+
+    /* Calendar Heatmap */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .calendars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .month-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .month-min {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cheap-text);
+      background: var(--cheap-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-weekdays div {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      min-height: 46px;
+      border-radius: 8px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      border: 1px solid transparent;
+      background: #f8fafc;
+      color: #94a3b8;
+    }
+    .cal-cell.empty { background: transparent; }
+    .cal-cell.has-deal {
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .cal-cell.has-deal:hover {
+      transform: scale(1.05);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+      z-index: 2;
+    }
+    .cal-cell.tier-cheap { background: var(--cheap-bg); color: var(--cheap-text); border-color: var(--cheap-border); }
+    .cal-cell.tier-good  { background: var(--good-bg);  color: var(--good-text);  border-color: var(--good-border); }
+    .cal-cell.tier-mid   { background: var(--mid-bg);   color: var(--mid-text);   border-color: var(--mid-border); }
+    .cal-cell.tier-high  { background: var(--high-bg);  color: var(--high-text);  border-color: var(--high-border); }
+    .cal-cell.selected {
+      outline: 2.5px solid #0f172a;
+      outline-offset: 1px;
+      font-weight: 800;
+    }
+    .cal-day-num { font-weight: 700; font-size: 11px; line-height: 1.2; }
+    .cal-price { font-size: 10px; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
+
+    /* Active Date Banner */
+    .date-filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .date-filter-banner.visible { display: flex; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: #475569;
+    }
+    .rank-1 { background: #fef08a; color: #854d0e; }
+    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-3 { background: #fed7aa; color: #9a3412; }
+
+    .dest-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dest-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .dur-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .price-cell {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .price-cell.is-cheap { color: var(--cheap-text); }
+    .sub-text {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      padding: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .btn-more {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 22px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-more:hover { background: var(--surface-soft); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+      color: var(--text-muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 22px 16px 26px; }
+      main { padding: 18px 14px 48px; }
+      .btn-reset { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge">
+            <span class="dot-live"></span>
+            每日 10:00 AM (HKT) 自動更新・只限直航來回
+          </div>
+          <h1>香港飛日本・最平直航機票雷達</h1>
+          <p class="hero-sub">
+            自動追蹤未來 3 個月由香港（HKG）直航來回福岡（FUK）、大阪（KIX）、東京成田（NRT）、東京羽田（HND）之 5–8 天最平票價
+          </p>
+        </div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Airport Summary Cards -->
+    <div class="section-head">
+      <h2 class="section-title">✈️ 四大機場最平票價摘要</h2>
+      <span class="section-note">點擊卡片可快速篩選該機場</span>
+    </div>
+    <section class="cards-grid" id="summaryCards"></section>
+
+    <!-- 2. Filters -->
+    <section class="filter-panel" aria-label="篩選條件">
+      <div class="filter-row">
+        <span class="filter-label">目的地</span>
+        <div class="pill-group" id="destPills"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">行程日數</span>
+        <div class="pill-group" id="durPills"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">進階篩選</span>
+        <select id="monthSelect" class="select-input" aria-label="出發月份"></select>
+        <select id="airlineSelect" class="select-input" aria-label="航空公司"></select>
+        <select id="sortSelect" class="select-input" aria-label="排序方式">
+          <option value="price">排序：最平價錢優先</option>
+          <option value="date">排序：出發日期由近到遠</option>
+          <option value="duration">排序：飛行時間最短</option>
+        </select>
+        <button type="button" class="btn-reset" id="resetBtn">重設全部篩選</button>
+      </div>
+    </section>
+
+    <!-- 3. 3-Month Price Calendar Heatmap -->
+    <div class="section-head">
+      <h2 class="section-title">📅 未來 3 個月出發價格月曆</h2>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--cheap-bg);border-color:var(--cheap-border)"></span>超抵 (前 20%)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--good-bg);border-color:var(--good-border)"></span>平價</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--mid-bg);border-color:var(--mid-border)"></span>一般</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--high-bg);border-color:var(--high-border)"></span>較貴</span>
+      </div>
+    </div>
+    <section class="calendars-grid" id="calendarGrid"></section>
+
+    <!-- 4. Leaderboard Table -->
+    <div class="section-head">
+      <h2 class="section-title">🏆 最平直航機票排行榜 <span class="section-note" id="resultCount"></span></h2>
+      <span class="section-note">價錢為 1 位成人經濟艙來回港幣（HKD）參考價</span>
+    </div>
+
+    <div class="date-filter-banner" id="dateBanner">
+      <span id="dateBannerText"></span>
+      <button type="button" class="btn-reset" id="clearDateBtn" style="margin-left:0">顯示全部日期</button>
+    </div>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>目的地</th>
+            <th>出發 → 回程</th>
+            <th>日數</th>
+            <th>去程航空公司</th>
+            <th>去程時間</th>
+            <th>來回票價 (HKD)</th>
+            <th>預訂</th>
+          </tr>
+        </thead>
+        <tbody id="dealsBody"></tbody>
+      </table>
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+        <button type="button" class="btn-more" id="loadMoreBtn">載入更多機票</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>資料來源：Google Flights 公開票價快照（直航、1 位成人經濟艙、HKD）。廉航（如 HK Express、樂桃航空）票價一般未含寄艙行李費，實際價錢以預訂頁面為準。</div>
+    <div id="footerStats"></div>
+  </footer>
+
+  <script>
+    window.__FLIGHT_DATA__ = {"generated_at_hkt":"2026-12-12 12:34 HKT","generated_at_iso":"2026-12-12T12:34:41.335850+08:00","origin":"HKG","currency":"HKD","window":{"from":"2026-12-13","to":"2026-12-26","days":14,"durations":[5,6,7,8]},"stats":{"total_queries":224,"succeeded_deals":212,"coverage_pct":94.6,"elapsed_seconds":34.3},"destinations":{"FUK":{"code":"FUK","city_zh":"福岡","airport_zh":"福岡機場","region_zh":"九州","accent":"#0ea5e9","deal_count":55,"min_price":1623,"avg_price":2695,"cheapest":{"dest":"FUK","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":1623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"}},"KIX":{"code":"KIX","city_zh":"大阪","airport_zh":"關西國際機場","region_zh":"關西","accent":"#f97316","deal_count":55,"min_price":1970,"avg_price":3107,"cheapest":{"dest":"KIX","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":1970,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"}},"NRT":{"code":"NRT","city_zh":"東京 (成田)","airport_zh":"成田國際機場","region_zh":"關東","accent":"#8b5cf6","deal_count":53,"min_price":2396,"avg_price":3479,"cheapest":{"dest":"NRT","depart_date":"2026-12-17","return_date":"2026-12-22","duration":5,"price":2396,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"}},"HND":{"code":"HND","city_zh":"東京 (羽田)","airport_zh":"羽田機場","region_zh":"關東","accent":"#ec4899","deal_count":49,"min_price":2697,"avg_price":3991,"cheapest":{"dest":"HND","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":2697,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"}}},"deals":[{"dest":"FUK","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":1623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-15","return_date":"2026-12-22","duration":7,"price":1623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-16","return_date":"2026-12-21","duration":5,"price":1623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-16","return_date":"2026-12-22","duration":6,"price":1623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-17","return_date":"2026-12-22","duration":5,"price":1623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":1970,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-15","return_date":"2026-12-22","duration":7,"price":1970,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-16","return_date":"2026-12-21","duration":5,"price":1970,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-16","return_date":"2026-12-22","duration":6,"price":1970,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-17","return_date":"2026-12-22","duration":5,"price":1990,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-14","return_date":"2026-12-21","duration":7,"price":2033,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-14","return_date":"2026-12-22","duration":8,"price":2033,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-15","return_date":"2026-12-20","duration":5,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-15","return_date":"2026-12-23","duration":8,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-16","return_date":"2026-12-23","duration":7,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-16","return_date":"2026-12-24","duration":8,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-17","return_date":"2026-12-23","duration":6,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-17","return_date":"2026-12-24","duration":7,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-17","return_date":"2026-12-25","duration":8,"price":2083,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-13","return_date":"2026-12-18","duration":5,"price":2273,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0xOCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-13","return_date":"2026-12-18","duration":5,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0xOCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-13","return_date":"2026-12-19","duration":6,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0xOSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-13","return_date":"2026-12-21","duration":8,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-14","return_date":"2026-12-19","duration":5,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0xOSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-14","return_date":"2026-12-21","duration":7,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-14","return_date":"2026-12-22","duration":8,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-15","return_date":"2026-12-23","duration":8,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-16","return_date":"2026-12-23","duration":7,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-18","return_date":"2026-12-23","duration":5,"price":2320,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-15","return_date":"2026-12-20","duration":5,"price":2340,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-17","return_date":"2026-12-23","duration":6,"price":2340,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-17","return_date":"2026-12-22","duration":5,"price":2396,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-14","return_date":"2026-12-19","duration":5,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0xOSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-14","return_date":"2026-12-20","duration":6,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-18","return_date":"2026-12-23","duration":5,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-18","return_date":"2026-12-24","duration":6,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 866","dep_time":"02:55","arr_time":"07:10","flight_minutes":195,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-18","return_date":"2026-12-25","duration":7,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 866","dep_time":"02:55","arr_time":"07:10","flight_minutes":195,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-24","return_date":"2027-01-01","duration":8,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNy0wMS0wMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-25","return_date":"2027-01-01","duration":7,"price":2493,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNy0wMS0wMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-15","return_date":"2026-12-22","duration":7,"price":2546,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-16","return_date":"2026-12-22","duration":6,"price":2546,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 646","dep_time":"13:00","arr_time":"18:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":2566,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-16","return_date":"2026-12-21","duration":5,"price":2566,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 646","dep_time":"13:00","arr_time":"18:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-20","return_date":"2026-12-25","duration":5,"price":2593,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-26","return_date":"2027-01-01","duration":6,"price":2593,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNy0wMS0wMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-21","return_date":"2026-12-29","duration":8,"price":2623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-13","return_date":"2026-12-20","duration":7,"price":2690,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-14","return_date":"2026-12-20","duration":6,"price":2690,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-15","return_date":"2026-12-20","duration":5,"price":2696,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-15","return_date":"2026-12-21","duration":6,"price":2697,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-13","return_date":"2026-12-19","duration":6,"price":2733,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0xOSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-13","return_date":"2026-12-20","duration":7,"price":2733,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-19","return_date":"2026-12-24","duration":5,"price":2733,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-19","return_date":"2026-12-25","duration":6,"price":2733,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-21","return_date":"2026-12-28","duration":7,"price":2823,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-14","return_date":"2026-12-22","duration":8,"price":2846,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 870","dep_time":"10:50","arr_time":"15:55","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-14","return_date":"2026-12-19","duration":5,"price":2866,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 870","dep_time":"10:50","arr_time":"15:55","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0xOSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-14","return_date":"2026-12-21","duration":7,"price":2866,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 870","dep_time":"10:50","arr_time":"15:55","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-15","return_date":"2026-12-20","duration":5,"price":2877,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-16","return_date":"2026-12-24","duration":8,"price":2900,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-18","return_date":"2026-12-25","duration":7,"price":2900,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-20","return_date":"2026-12-25","duration":5,"price":2900,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-17","return_date":"2026-12-24","duration":7,"price":2920,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-17","return_date":"2026-12-25","duration":8,"price":2920,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 850","dep_time":"09:45","arr_time":"14:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-13","return_date":"2026-12-18","duration":5,"price":2926,"airline":"捷星日本航空","airline_code":"GK","flight_no":"GK 28","dep_time":"01:10","arr_time":"06:20","flight_minutes":250,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0xOCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-17","return_date":"2026-12-23","duration":6,"price":2926,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-22","return_date":"2026-12-29","duration":7,"price":2933,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-23","return_date":"2026-12-29","duration":6,"price":2933,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-23","return_date":"2026-12-31","duration":8,"price":2933,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-24","return_date":"2026-12-29","duration":5,"price":2933,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-24","return_date":"2026-12-31","duration":7,"price":2933,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-25","return_date":"2026-12-31","duration":6,"price":2933,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-18","return_date":"2026-12-23","duration":5,"price":2946,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 848","dep_time":"09:20","arr_time":"14:25","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-26","return_date":"2027-01-01","duration":6,"price":2947,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNy0wMS0wMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-16","return_date":"2026-12-22","duration":6,"price":2977,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-14","return_date":"2026-12-20","duration":6,"price":2996,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 870","dep_time":"10:50","arr_time":"15:55","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-16","return_date":"2026-12-21","duration":5,"price":2997,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-17","return_date":"2026-12-22","duration":5,"price":2997,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-26","return_date":"2026-12-31","duration":5,"price":3033,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMSgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-26","return_date":"2027-01-03","duration":8,"price":3033,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNy0wMS0wMygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-21","return_date":"2026-12-26","duration":5,"price":3073,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-15","return_date":"2026-12-23","duration":8,"price":3076,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-16","return_date":"2026-12-23","duration":7,"price":3076,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 646","dep_time":"13:00","arr_time":"18:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-15","return_date":"2026-12-23","duration":8,"price":3077,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-17","return_date":"2026-12-24","duration":7,"price":3126,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-24","return_date":"2026-12-31","duration":7,"price":3126,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-24","return_date":"2027-01-01","duration":8,"price":3126,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNy0wMS0wMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-25","return_date":"2026-12-31","duration":6,"price":3126,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-25","return_date":"2027-01-01","duration":7,"price":3126,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNy0wMS0wMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-22","return_date":"2026-12-28","duration":6,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 668","dep_time":"11:05","arr_time":"15:10","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-22","return_date":"2026-12-30","duration":8,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 668","dep_time":"11:05","arr_time":"15:10","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-23","return_date":"2026-12-28","duration":5,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-23","return_date":"2026-12-30","duration":7,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 694","dep_time":"15:55","arr_time":"20:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-24","return_date":"2026-12-30","duration":6,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-25","return_date":"2026-12-30","duration":5,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0zMCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-25","return_date":"2027-01-02","duration":8,"price":3133,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNy0wMS0wMigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-18","return_date":"2026-12-24","duration":6,"price":3146,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 848","dep_time":"09:20","arr_time":"14:25","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-25","return_date":"2027-01-02","duration":8,"price":3146,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNy0wMS0wMigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-26","return_date":"2026-12-31","duration":5,"price":3146,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-26","return_date":"2027-01-01","duration":6,"price":3146,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNy0wMS0wMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-13","return_date":"2026-12-19","duration":6,"price":3205,"airline":"捷星日本航空","airline_code":"GK","flight_no":"GK 28","dep_time":"01:10","arr_time":"06:20","flight_minutes":250,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0xOSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-20","return_date":"2026-12-28","duration":8,"price":3233,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 866","dep_time":"02:55","arr_time":"07:10","flight_minutes":195,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yOCgAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-26","return_date":"2027-01-02","duration":7,"price":3233,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNy0wMS0wMigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-26","return_date":"2027-01-03","duration":8,"price":3270,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNy0wMS0wMygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-16","return_date":"2026-12-24","duration":8,"price":3276,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 646","dep_time":"13:00","arr_time":"18:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-23","return_date":"2026-12-31","duration":8,"price":3277,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-19","return_date":"2026-12-24","duration":5,"price":3297,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-25","return_date":"2026-12-31","duration":6,"price":3297,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-14","return_date":"2026-12-22","duration":8,"price":3307,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-21","return_date":"2026-12-27","duration":6,"price":3323,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 600","dep_time":"07:50","arr_time":"11:55","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-25","return_date":"2027-01-02","duration":8,"price":3326,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNy0wMS0wMigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-26","return_date":"2027-01-02","duration":7,"price":3326,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNy0wMS0wMigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-14","return_date":"2026-12-19","duration":5,"price":3327,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0xOSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-14","return_date":"2026-12-21","duration":7,"price":3327,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-19","return_date":"2026-12-24","duration":5,"price":3350,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-19","return_date":"2026-12-25","duration":6,"price":3350,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-22","return_date":"2026-12-30","duration":8,"price":3376,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-24","return_date":"2026-12-30","duration":6,"price":3376,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-25","return_date":"2026-12-30","duration":5,"price":3376,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-16","return_date":"2026-12-23","duration":7,"price":3377,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-18","return_date":"2026-12-26","duration":8,"price":3383,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-17","return_date":"2026-12-23","duration":6,"price":3397,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-26","return_date":"2027-01-02","duration":7,"price":3397,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNy0wMS0wMigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-18","return_date":"2026-12-26","duration":8,"price":3400,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-20","return_date":"2026-12-26","duration":6,"price":3400,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-21","return_date":"2026-12-26","duration":5,"price":3400,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 898","dep_time":"11:50","arr_time":"16:25","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-21","return_date":"2026-12-29","duration":8,"price":3400,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 686","dep_time":"08:30","arr_time":"13:05","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-26","return_date":"2027-01-03","duration":8,"price":3416,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNy0wMS0wMygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-20","return_date":"2026-12-27","duration":7,"price":3420,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-21","return_date":"2026-12-27","duration":6,"price":3420,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 898","dep_time":"11:50","arr_time":"16:25","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-13","return_date":"2026-12-21","duration":8,"price":3451,"airline":"捷星日本航空","airline_code":"GK","flight_no":"GK 28","dep_time":"01:10","arr_time":"06:20","flight_minutes":250,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-20","return_date":"2026-12-26","duration":6,"price":3483,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-22","return_date":"2026-12-30","duration":8,"price":3500,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-25","return_date":"2026-12-30","duration":5,"price":3500,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-13","return_date":"2026-12-20","duration":7,"price":3505,"airline":"捷星日本航空","airline_code":"GK","flight_no":"GK 28","dep_time":"01:10","arr_time":"06:20","flight_minutes":250,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-14","return_date":"2026-12-20","duration":6,"price":3507,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE0KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-23","return_date":"2026-12-30","duration":7,"price":3526,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0zMCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-25","return_date":"2027-01-02","duration":8,"price":3547,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNy0wMS0wMigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-26","return_date":"2026-12-31","duration":5,"price":3550,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-26","return_date":"2027-01-01","duration":6,"price":3550,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI2KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNy0wMS0wMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-16","return_date":"2026-12-24","duration":8,"price":3577,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE2KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-19","return_date":"2026-12-24","duration":5,"price":3596,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-17","return_date":"2026-12-24","duration":7,"price":3597,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-23","return_date":"2026-12-30","duration":7,"price":3600,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-24","return_date":"2026-12-30","duration":6,"price":3600,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-19","return_date":"2026-12-26","duration":7,"price":3623,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNigAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-22","return_date":"2026-12-27","duration":5,"price":3633,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 668","dep_time":"11:05","arr_time":"15:10","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-23","return_date":"2026-12-31","duration":8,"price":3650,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-24","return_date":"2026-12-31","duration":7,"price":3650,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-24","return_date":"2027-01-01","duration":8,"price":3650,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNy0wMS0wMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-21","return_date":"2026-12-29","duration":8,"price":3692,"airline":"捷星日本航空","airline_code":"GK","flight_no":"GK 28","dep_time":"01:10","arr_time":"06:20","flight_minutes":250,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-22","return_date":"2026-12-29","duration":7,"price":3692,"airline":"捷星日本航空","airline_code":"GK","flight_no":"GK 28","dep_time":"01:10","arr_time":"06:20","flight_minutes":250,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-17","return_date":"2026-12-25","duration":8,"price":3726,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-20","return_date":"2026-12-25","duration":5,"price":3726,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-24","return_date":"2026-12-29","duration":5,"price":3726,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-18","return_date":"2026-12-23","duration":5,"price":3727,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-20","return_date":"2026-12-25","duration":5,"price":3727,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-20","return_date":"2026-12-27","duration":7,"price":3733,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-18","return_date":"2026-12-25","duration":7,"price":3746,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 848","dep_time":"09:20","arr_time":"14:25","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-20","return_date":"2026-12-28","duration":8,"price":3750,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-21","return_date":"2026-12-28","duration":7,"price":3750,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 686","dep_time":"08:30","arr_time":"13:05","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-22","return_date":"2026-12-29","duration":7,"price":3750,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-25","return_date":"2026-12-31","duration":6,"price":3750,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0zMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-25","return_date":"2027-01-01","duration":7,"price":3750,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNy0wMS0wMSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-22","return_date":"2026-12-27","duration":5,"price":3770,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-19","return_date":"2026-12-26","duration":7,"price":3850,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNigAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-23","return_date":"2026-12-29","duration":6,"price":3850,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-24","return_date":"2026-12-29","duration":5,"price":3850,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 688","dep_time":"14:45","arr_time":"19:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOSgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-19","return_date":"2026-12-27","duration":8,"price":3870,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yNygAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"FUK","depart_date":"2026-12-19","return_date":"2026-12-27","duration":8,"price":3873,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 638","dep_time":"12:55","arr_time":"17:00","flight_minutes":185,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNGVUsaIBIKMjAyNi0xMi0yNygAagcIARIDRlVLcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-23","return_date":"2026-12-29","duration":6,"price":3876,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-22","return_date":"2026-12-30","duration":8,"price":3877,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-23","return_date":"2026-12-30","duration":7,"price":3877,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-19","return_date":"2026-12-25","duration":6,"price":3897,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-25","return_date":"2026-12-30","duration":5,"price":3897,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI1KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-18","return_date":"2026-12-24","duration":6,"price":3927,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-24","return_date":"2026-12-31","duration":7,"price":3927,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-22","return_date":"2026-12-28","duration":6,"price":4100,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-21","return_date":"2026-12-29","duration":8,"price":4127,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yOSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-20","return_date":"2026-12-26","duration":6,"price":4146,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-21","return_date":"2026-12-26","duration":5,"price":4146,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-18","return_date":"2026-12-26","duration":8,"price":4166,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 848","dep_time":"09:20","arr_time":"14:25","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-19","return_date":"2026-12-25","duration":6,"price":4196,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNSgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-17","return_date":"2026-12-25","duration":8,"price":4197,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE3KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"KIX","depart_date":"2026-12-23","return_date":"2026-12-28","duration":5,"price":4200,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 862","dep_time":"15:45","arr_time":"20:20","flight_minutes":215,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNLSVgaIBIKMjAyNi0xMi0yOCgAagcIARIDS0lYcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-22","return_date":"2026-12-29","duration":7,"price":4277,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yOSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-23","return_date":"2026-12-29","duration":6,"price":4277,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yOSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-18","return_date":"2026-12-25","duration":7,"price":4527,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-24","return_date":"2026-12-30","duration":6,"price":4527,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTI0KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0zMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-20","return_date":"2026-12-27","duration":7,"price":4577,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-20","return_date":"2026-12-28","duration":8,"price":4577,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yOCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-21","return_date":"2026-12-27","duration":6,"price":4577,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-21","return_date":"2026-12-28","duration":7,"price":4577,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yOCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-20","return_date":"2026-12-27","duration":7,"price":4596,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-20","return_date":"2026-12-28","duration":8,"price":4596,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-21","return_date":"2026-12-28","duration":7,"price":4596,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 848","dep_time":"09:20","arr_time":"14:25","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-22","return_date":"2026-12-27","duration":5,"price":4596,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-22","return_date":"2026-12-28","duration":6,"price":4596,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 854","dep_time":"02:00","arr_time":"07:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-19","return_date":"2026-12-26","duration":7,"price":4616,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNigAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-22","return_date":"2026-12-27","duration":5,"price":4727,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-22","return_date":"2026-12-28","duration":6,"price":4727,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIyKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yOCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-13","return_date":"2026-12-18","duration":5,"price":4733,"airline":"日本航空","airline_code":"JL","flight_no":"JL 26","dep_time":"15:35","arr_time":"20:25","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0xOCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-13","return_date":"2026-12-20","duration":7,"price":4733,"airline":"日本航空","airline_code":"JL","flight_no":"JL 26","dep_time":"15:35","arr_time":"20:25","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMCgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-23","return_date":"2026-12-28","duration":5,"price":4746,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 652","dep_time":"14:55","arr_time":"20:00","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIzKABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yOCgAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-19","return_date":"2026-12-27","duration":8,"price":4747,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNygAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"NRT","depart_date":"2026-12-19","return_date":"2026-12-27","duration":8,"price":5066,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 650","dep_time":"14:00","arr_time":"19:05","flight_minutes":245,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNOUlQaIBIKMjAyNi0xMi0yNygAagcIARIDTlJUcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-20","return_date":"2026-12-26","duration":6,"price":5127,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIwKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-21","return_date":"2026-12-26","duration":5,"price":5127,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTIxKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-13","return_date":"2026-12-19","duration":6,"price":5193,"airline":"日本航空","airline_code":"JL","flight_no":"JL 26","dep_time":"15:35","arr_time":"20:25","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0xOSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-19","return_date":"2026-12-26","duration":7,"price":5297,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 628","dep_time":"19:55","arr_time":"00:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE5KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-13","return_date":"2026-12-21","duration":8,"price":5339,"airline":"全日空航空","airline_code":"NH","flight_no":"NH 814","dep_time":"00:15","arr_time":"05:00","flight_minutes":225,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTEzKABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yMSgAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"},{"dest":"HND","depart_date":"2026-12-18","return_date":"2026-12-26","duration":8,"price":5927,"airline":"香港快運航空","airline_code":"UO","flight_no":"UO 622","dep_time":"17:55","arr_time":"22:45","flight_minutes":230,"url":"https://www.google.com/travel/flights?tfs=CBwQAhogEgoyMDI2LTEyLTE4KABqBwgBEgNIS0dyBwgBEgNITkQaIBIKMjAyNi0xMi0yNigAagcIARIDSE5EcgcIARIDSEtHQAFIAXABmAEB&hl=zh-HK&gl=HK&curr=HKD"}]};
+
+    (function () {
+      const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+      const PAGE_SIZE = 50;
+
+      const state = {
+        dest: "ALL",
+        duration: "ALL",
+        month: "ALL",
+        airline: "ALL",
+        sort: "price",
+        selectedDate: null,
+        visibleCount: PAGE_SIZE,
+      };
+
+      let DATA = window.__FLIGHT_DATA__ || null;
+
+      function fmtPrice(p) {
+        if (p == null) return "—";
+        return "HK$" + Number(p).toLocaleString("en-HK");
+      }
+
+      function fmtDateZh(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return `${m}月${d}日 (${WEEKDAYS[dt.getDay()]})`;
+      }
+
+      function fmtMinutes(mins) {
+        if (!mins) return "—";
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${h}小時${m > 0 ? m + "分" : ""}`;
+      }
+
+      function getFilteredDeals(ignoreSelectedDate = false) {
+        if (!DATA || !DATA.deals) return [];
+        return DATA.deals.filter((d) => {
+          if (state.dest !== "ALL" && d.dest !== state.dest) return false;
+          if (state.duration !== "ALL" && d.duration !== Number(state.duration)) return false;
+          if (state.month !== "ALL" && !d.depart_date.startsWith(state.month)) return false;
+          if (state.airline !== "ALL" && d.airline !== state.airline) return false;
+          if (!ignoreSelectedDate && state.selectedDate && d.depart_date !== state.selectedDate) return false;
+          return true;
+        });
+      }
+
+      function renderHero() {
+        const meta = document.getElementById("heroMeta");
+        const w = DATA.window || {};
+        const s = DATA.stats || {};
+        meta.innerHTML = `
+          <div class="meta-chip">最後更新時間<strong class="tabular">${DATA.generated_at_hkt || "—"}</strong></div>
+          <div class="meta-chip">搜尋出發日期<strong class="tabular">${w.from || "—"} 至 ${w.to || "—"}</strong></div>
+          <div class="meta-chip">已收錄有效組合<strong class="tabular">${(s.succeeded_deals || 0).toLocaleString()} 組</strong></div>
+        `;
+        document.getElementById("footerStats").textContent =
+          `覆蓋率 ${s.coverage_pct ?? "—"}%（${s.succeeded_deals ?? 0}/${s.total_queries ?? 0}）· 掃描耗時 ${s.elapsed_seconds ?? "—"}s`;
+      }
+
+      function renderSummaryCards() {
+        const container = document.getElementById("summaryCards");
+        const order = ["FUK", "KIX", "NRT", "HND"];
+        container.innerHTML = order.map((code) => {
+          const info = DATA.destinations[code];
+          if (!info) return "";
+          const c = info.cheapest;
+          const isActive = state.dest === code;
+          return `
+            <article class="dest-card ${isActive ? "active" : ""}" style="--accent:${info.accent}" data-dest="${code}">
+              <div class="dest-card-top">
+                <div>
+                  <div class="iata-tag">
+                    <span class="iata-pill">${code}</span>
+                    <span>${info.city_zh}</span>
+                  </div>
+                  <div class="airport-sub">${info.airport_zh} · ${info.region_zh}</div>
+                </div>
+                <span class="avg-badge tabular">均價 ${fmtPrice(info.avg_price)}</span>
+              </div>
+              <div class="price-big tabular"><span>HK$</span>${c ? Number(c.price).toLocaleString("en-HK") : "—"}</div>
+              ${
+                c
+                  ? `<div class="card-detail">
+                      <div><strong>${fmtDateZh(c.depart_date)}</strong> → ${fmtDateZh(c.return_date)}（${c.duration}天）</div>
+                      <div>${c.airline} ${c.flight_no ? `· ${c.flight_no}` : ""} ${c.dep_time ? `(${c.dep_time}起飛)` : ""}</div>
+                    </div>`
+                  : `<div class="card-detail">暫無直航報價</div>`
+              }
+              <div class="card-footer">
+                <span class="section-note tabular">共 ${info.deal_count} 個報價</span>
+                ${
+                  c
+                    ? `<a class="btn-link btn-link-soft" href="${c.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">立即查看 ↗</a>`
+                    : ""
+                }
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".dest-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const code = card.dataset.dest;
+            state.dest = state.dest === code ? "ALL" : code;
+            state.selectedDate = null;
+            state.visibleCount = PAGE_SIZE;
+            renderAll();
+          });
+        });
+      }
+
+      function renderFilterControls() {
+        // Destination pills
+        const destPills = document.getElementById("destPills");
+        const destOptions = [
+          { code: "ALL", label: "全部機場" },
+          ...["FUK", "KIX", "NRT", "HND"]
+            .filter((c) => DATA.destinations[c])
+            .map((c) => ({ code: c, label: `${c} ${DATA.destinations[c].city_zh}` })),
+        ];
+        destPills.innerHTML = destOptions
+          .map(
+            (o) =>
+              `<button type="button" class="pill ${state.dest === o.code ? "active" : ""}" data-val="${o.code}">${o.label}</button>`
+          )
+          .join("");
+        destPills.querySelectorAll(".pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.dest = btn.dataset.val;
+            state.selectedDate = null;
+            state.visibleCount = PAGE_SIZE;
+            renderAll();
+          });
+        });
+
+        // Duration pills
+        const durPills = document.getElementById("durPills");
+        const durations = (DATA.window && DATA.window.durations) || [5, 6, 7, 8];
+        const durOptions = [
+          { val: "ALL", label: "全部天數 (5–8天)" },
+          ...durations.map((d) => ({ val: String(d), label: `${d} 天` })),
+        ];
+        durPills.innerHTML = durOptions
+          .map(
+            (o) =>
+              `<button type="button" class="pill ${state.duration === o.val ? "active" : ""}" data-val="${o.val}">${o.label}</button>`
+          )
+          .join("");
+        durPills.querySelectorAll(".pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.duration = btn.dataset.val;
+            state.visibleCount = PAGE_SIZE;
+            renderAll();
+          });
+        });
+
+        // Month select (populate once or keep selection)
+        const monthSel = document.getElementById("monthSelect");
+        const months = Array.from(new Set(DATA.deals.map((d) => d.depart_date.slice(0, 7)))).sort();
+        monthSel.innerHTML =
+          `<option value="ALL">全部出發月份</option>` +
+          months
+            .map((m) => {
+              const [y, mo] = m.split("-");
+              return `<option value="${m}" ${state.month === m ? "selected" : ""}>${y}年${Number(mo)}月</option>`;
+            })
+            .join("");
+
+        // Airline select
+        const airSel = document.getElementById("airlineSelect");
+        const airlines = Array.from(new Set(DATA.deals.map((d) => d.airline).filter(Boolean))).sort();
+        airSel.innerHTML =
+          `<option value="ALL">全部航空公司 (${airlines.length})</option>` +
+          airlines
+            .map((a) => `<option value="${a}" ${state.airline === a ? "selected" : ""}>${a}</option>`)
+            .join("");
+
+        document.getElementById("sortSelect").value = state.sort;
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById("calendarGrid");
+        const deals = getFilteredDeals(true); // ignore selectedDate so calendar stays complete
+
+        // Map depart_date -> cheapest deal
+        const bestByDate = new Map();
+        for (const d of deals) {
+          const prev = bestByDate.get(d.depart_date);
+          if (!prev || d.price < prev.price) {
+            bestByDate.set(d.depart_date, d);
+          }
+        }
+
+        const allPrices = Array.from(bestByDate.values())
+          .map((d) => d.price)
+          .sort((a, b) => a - b);
+
+        const q20 = allPrices.length ? allPrices[Math.floor(allPrices.length * 0.2)] : 0;
+        const q50 = allPrices.length ? allPrices[Math.floor(allPrices.length * 0.5)] : 0;
+        const q80 = allPrices.length ? allPrices[Math.floor(allPrices.length * 0.8)] : 0;
+
+        function getTier(price) {
+          if (price <= q20) return "tier-cheap";
+          if (price <= q50) return "tier-good";
+          if (price <= q80) return "tier-mid";
+          return "tier-high";
+        }
+
+        // Determine months to render from window
+        const startIso = (DATA.window && DATA.window.from) || (DATA.deals[0] && DATA.deals[0].depart_date);
+        const endIso = (DATA.window && DATA.window.to) || startIso;
+        if (!startIso) {
+          grid.innerHTML = `<div class="empty-state">暫無月曆資料</div>`;
+          return;
+        }
+
+        const [sy, sm] = startIso.split("-").map(Number);
+        const [ey, em] = endIso.split("-").map(Number);
+        const months = [];
+        let cy = sy, cm = sm;
+        while (cy < ey || (cy === ey && cm <= em)) {
+          const ym = `${cy}-${String(cm).padStart(2, "0")}`;
+          if (state.month === "ALL" || state.month === ym) {
+            months.push({ year: cy, month: cm, ym });
+          }
+          cm++;
+          if (cm > 12) { cm = 1; cy++; }
+        }
+
+        grid.innerHTML = months
+          .map(({ year, month, ym }) => {
+            const firstDow = new Date(year, month - 1, 1).getDay();
+            const daysInMonth = new Date(year, month, 0).getDate();
+
+            let monthMin = Infinity;
+            for (let day = 1; day <= daysInMonth; day++) {
+              const iso = `${ym}-${String(day).padStart(2, "0")}`;
+              const item = bestByDate.get(iso);
+              if (item && item.price < monthMin) monthMin = item.price;
+            }
+
+            let cells = "";
+            for (let i = 0; i < firstDow; i++) {
+              cells += `<div class="cal-cell empty"></div>`;
+            }
+            for (let day = 1; day <= daysInMonth; day++) {
+              const iso = `${ym}-${String(day).padStart(2, "0")}`;
+              const item = bestByDate.get(iso);
+              if (item) {
+                const isSel = state.selectedDate === iso;
+                const tier = getTier(item.price);
+                cells += `
+                  <button type="button" class="cal-cell has-deal ${tier} ${isSel ? "selected" : ""}"
+                    data-date="${iso}"
+                    title="${iso} 出發 · ${item.dest} ${item.duration}天 · ${fmtPrice(item.price)} (${item.airline})">
+                    <span class="cal-day-num tabular">${day}</span>
+                    <span class="cal-price tabular">$${item.price.toLocaleString("en-HK")}</span>
+                  </button>
+                `;
+              } else {
+                cells += `<div class="cal-cell"><span class="cal-day-num tabular">${day}</span></div>`;
+              }
+            }
+
+            return `
+              <div class="month-card">
+                <div class="month-title">
+                  <span>${year} 年 ${month} 月</span>
+                  ${monthMin < Infinity ? `<span class="month-min tabular">最低 ${fmtPrice(monthMin)}</span>` : ""}
+                </div>
+                <div class="cal-weekdays">
+                  ${WEEKDAYS.map((w) => `<div>${w}</div>`).join("")}
+                </div>
+                <div class="cal-days">${cells}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".cal-cell.has-deal").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            const d = cell.dataset.date;
+            state.selectedDate = state.selectedDate === d ? null : d;
+            state.visibleCount = PAGE_SIZE;
+            renderCalendar();
+            renderTable();
+          });
+        });
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("dealsBody");
+        const countEl = document.getElementById("resultCount");
+        const banner = document.getElementById("dateBanner");
+        const bannerText = document.getElementById("dateBannerText");
+        const loadMoreWrap = document.getElementById("loadMoreWrap");
+
+        if (state.selectedDate) {
+          banner.classList.add("visible");
+          bannerText.textContent = `已篩選出發日期：${state.selectedDate}（${fmtDateZh(state.selectedDate)}）`;
+        } else {
+          banner.classList.remove("visible");
+        }
+
+        const filtered = getFilteredDeals(false);
+        filtered.sort((a, b) => {
+          if (state.sort === "date") {
+            return a.depart_date.localeCompare(b.depart_date) || a.price - b.price;
+          }
+          if (state.sort === "duration") {
+            return (a.flight_minutes || 9999) - (b.flight_minutes || 9999) || a.price - b.price;
+          }
+          return a.price - b.price || a.depart_date.localeCompare(b.depart_date);
+        });
+
+        countEl.textContent = `（共 ${filtered.length.toLocaleString()} 個結果）`;
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-state">找不到符合篩選條件的機票，請嘗試放寬條件或按「重設全部篩選」。</td></tr>`;
+          loadMoreWrap.style.display = "none";
+          return;
+        }
+
+        const cheapestPrice = Math.min(...filtered.map((d) => d.price));
+        const slice = filtered.slice(0, state.visibleCount);
+
+        tbody.innerHTML = slice
+          .map((d, idx) => {
+            const info = DATA.destinations[d.dest] || { city_zh: d.dest, accent: "#2563eb" };
+            const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+            const isSuperCheap = d.price <= cheapestPrice * 1.08;
+            return `
+              <tr>
+                <td><span class="rank-badge tabular ${rankClass}">${idx + 1}</span></td>
+                <td>
+                  <span class="dest-chip">
+                    <span class="dest-dot" style="background:${info.accent}"></span>
+                    ${d.dest} ${info.city_zh}
+                  </span>
+                </td>
+                <td class="tabular">
+                  <strong>${fmtDateZh(d.depart_date)}</strong> → ${fmtDateZh(d.return_date)}
+                  <span class="sub-text">${d.depart_date} 至 ${d.return_date}</span>
+                </td>
+                <td><span class="dur-badge tabular">${d.duration} 天</span></td>
+                <td>
+                  <strong>${d.airline}</strong>
+                  <span class="sub-text">${d.flight_no || "直航"}</span>
+                </td>
+                <td class="tabular">
+                  ${d.dep_time && d.arr_time ? `${d.dep_time} – ${d.arr_time}` : "—"}
+                  <span class="sub-text">飛行 ${fmtMinutes(d.flight_minutes)}</span>
+                </td>
+                <td class="price-cell tabular ${isSuperCheap ? "is-cheap" : ""}">${fmtPrice(d.price)}</td>
+                <td>
+                  <a class="btn-link" href="${d.url}" target="_blank" rel="noopener noreferrer">預訂 ↗</a>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        if (filtered.length > state.visibleCount) {
+          loadMoreWrap.style.display = "block";
+          document.getElementById("loadMoreBtn").textContent =
+            `載入更多（已顯示 ${slice.length} / ${filtered.length}）`;
+        } else {
+          loadMoreWrap.style.display = "none";
+        }
+      }
+
+      function renderAll() {
+        renderSummaryCards();
+        renderFilterControls();
+        renderCalendar();
+        renderTable();
+      }
+
+      function bindEvents() {
+        document.getElementById("monthSelect").addEventListener("change", (e) => {
+          state.month = e.target.value;
+          state.selectedDate = null;
+          state.visibleCount = PAGE_SIZE;
+          renderAll();
+        });
+        document.getElementById("airlineSelect").addEventListener("change", (e) => {
+          state.airline = e.target.value;
+          state.visibleCount = PAGE_SIZE;
+          renderAll();
+        });
+        document.getElementById("sortSelect").addEventListener("change", (e) => {
+          state.sort = e.target.value;
+          renderTable();
+        });
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          state.dest = "ALL";
+          state.duration = "ALL";
+          state.month = "ALL";
+          state.airline = "ALL";
+          state.sort = "price";
+          state.selectedDate = null;
+          state.visibleCount = PAGE_SIZE;
+          renderAll();
+        });
+        document.getElementById("clearDateBtn").addEventListener("click", () => {
+          state.selectedDate = null;
+          renderCalendar();
+          renderTable();
+        });
+        document.getElementById("loadMoreBtn").addEventListener("click", () => {
+          state.visibleCount += PAGE_SIZE;
+          renderTable();
+        });
+      }
+
+      async function init() {
+        if (!DATA) {
+          try {
+            const resp = await fetch("./data.json", { cache: "no-store" });
+            if (resp.ok) DATA = await resp.json();
+          } catch (err) {
+            console.error("Failed to load data.json", err);
+          }
+        }
+        if (!DATA || !DATA.deals) {
+          document.getElementById("dealsBody").innerHTML =
+            `<tr><td colspan="8" class="empty-state">尚未有票價資料，請先執行抓價腳本。</td></tr>`;
+          return;
+        }
+        bindEvents();
+        renderHero();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
