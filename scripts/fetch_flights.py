@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """HKG -> Japan (FUK, KIX, NRT, HND) 3-Month Cheapest Direct Flight Finder.
 
-Fetches nonstop round-trip economy fares (1 adult, HKD) for 5-8 day trips
-over the next 90 days via Google Flights (using the `flights` / `fli` library),
-writes structured JSON to `public/data.json`, and builds `public/index.html`.
+Uses SerpApi's `google_flights_calendar` engine to fetch nonstop round-trip
+economy fares (1 adult, HKD) for 5-8 day trips over the next 90 days.
+
+Quota-friendly free-tier design (SerpApi Free = 250 searches/month):
+  - `--mode auto` (default for daily schedule):
+      Odd days of month  -> scans 5 & 7 day trips across 4 airports (8 calls)
+      Even days of month -> scans 6 & 8 day trips across 4 airports (8 calls)
+      Merges fresh results with the other pair of durations from the existing
+      `public/data.json`, pruning past dates.
+      8 calls/day x 30 days = 240 calls/month (fits inside 250 free/month!).
+  - `--mode full`:
+      Scans all 4 durations (5, 6, 7, 8) across all 4 airports (16 calls).
 """
 
 from __future__ import annotations
@@ -11,25 +20,16 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
+import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote_plus
 
-from fli.models import (
-    Airport,
-    FlightSearchFilters,
-    FlightSegment,
-    MaxStops,
-    PassengerInfo,
-    SeatType,
-    SortBy,
-    TripType,
-)
-from fli.search import SearchFlights
-from fli.search._tfs import build_tfs, page_url
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -38,18 +38,14 @@ logging.basicConfig(
 )
 logger = logging.getLogger("hkg-japan-flights")
 
-# Suppress verbose per-date warnings from fli internals
-logging.getLogger("fli").setLevel(logging.ERROR)
-
 HKT = timezone(timedelta(hours=8))
 
 ORIGIN_CODE = "HKG"
-ORIGIN_AIRPORT = Airport.HKG
+SERPAPI_ENDPOINT = "https://serpapi.com/search.json"
 
 DESTINATIONS: dict[str, dict[str, Any]] = {
     "FUK": {
         "code": "FUK",
-        "airport": Airport.FUK,
         "city_zh": "福岡",
         "airport_zh": "福岡機場",
         "region_zh": "九州",
@@ -57,7 +53,6 @@ DESTINATIONS: dict[str, dict[str, Any]] = {
     },
     "KIX": {
         "code": "KIX",
-        "airport": Airport.KIX,
         "city_zh": "大阪",
         "airport_zh": "關西國際機場",
         "region_zh": "關西",
@@ -65,7 +60,6 @@ DESTINATIONS: dict[str, dict[str, Any]] = {
     },
     "NRT": {
         "code": "NRT",
-        "airport": Airport.NRT,
         "city_zh": "東京 (成田)",
         "airport_zh": "成田國際機場",
         "region_zh": "關東",
@@ -73,7 +67,6 @@ DESTINATIONS: dict[str, dict[str, Any]] = {
     },
     "HND": {
         "code": "HND",
-        "airport": Airport.HND,
         "city_zh": "東京 (羽田)",
         "airport_zh": "羽田機場",
         "region_zh": "關東",
@@ -81,10 +74,10 @@ DESTINATIONS: dict[str, dict[str, Any]] = {
     },
 }
 
-DURATIONS = [5, 6, 7, 8]
+ALL_DURATIONS = [5, 6, 7, 8]
 CURRENCY = "HKD"
-LANGUAGE = "zh-HK"
-COUNTRY = "HK"
+HL = "zh-tw"
+GL = "hk"
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT_DIR / "public"
@@ -93,95 +86,154 @@ INDEX_HTML_PATH = PUBLIC_DIR / "index.html"
 TEMPLATE_HTML_PATH = ROOT_DIR / "scripts" / "template.html"
 
 
-def build_filters(dest_airport: Airport, depart_str: str, return_str: str) -> FlightSearchFilters:
-    """Create a nonstop round-trip economy search filter for 1 adult."""
-    return FlightSearchFilters(
-        passenger_info=PassengerInfo(adults=1),
-        flight_segments=[
-            FlightSegment(
-                departure_airport=[[ORIGIN_AIRPORT, 0]],
-                arrival_airport=[[dest_airport, 0]],
-                travel_date=depart_str,
-            ),
-            FlightSegment(
-                departure_airport=[[dest_airport, 0]],
-                arrival_airport=[[ORIGIN_AIRPORT, 0]],
-                travel_date=return_str,
-            ),
-        ],
-        stops=MaxStops.NON_STOP,
-        seat_type=SeatType.ECONOMY,
-        trip_type=TripType.ROUND_TRIP,
-        sort_by=SortBy.CHEAPEST,
+def build_google_flights_url(dest_code: str, depart_str: str, return_str: str) -> str:
+    """Build a direct Google Flights search URL for a nonstop round-trip in HKD."""
+    query = f"Flights to {dest_code} from {ORIGIN_CODE} on {depart_str} through {return_str} nonstop"
+    return (
+        f"https://www.google.com/travel/flights?q={quote_plus(query)}"
+        f"&curr={CURRENCY}&hl=zh-HK&gl=HK"
     )
 
 
-def fetch_one_pair(dest_code: str, depart_date: date, duration: int) -> dict[str, Any] | None:
-    """Fetch the cheapest nonstop round-trip option for a single (dest, depart, duration)."""
-    dest_info = DESTINATIONS[dest_code]
-    return_date = depart_date + timedelta(days=duration)
-    depart_str = depart_date.isoformat()
-    return_str = return_date.isoformat()
+def parse_price(raw_item: dict[str, Any]) -> int | None:
+    """Extract an integer HKD price from a SerpApi calendar item."""
+    for key in ("extracted_price", "price"):
+        val = raw_item.get(key)
+        if isinstance(val, (int, float)) and val > 0:
+            return int(round(val))
+        if isinstance(val, str):
+            digits = re.sub(r"[^\d.]", "", val)
+            if digits:
+                try:
+                    num = float(digits)
+                    if num > 0:
+                        return int(round(num))
+                except ValueError:
+                    pass
+    return None
 
-    filters = build_filters(dest_info["airport"], depart_str, return_str)
-    searcher = SearchFlights()
 
-    try:
-        flights = searcher._fetch_flights(
-            filters,
-            currency=CURRENCY,
-            language=LANGUAGE,
-            country=COUNTRY,
-            capture_session=False,
-        )
-    except Exception as exc:  # noqa: BLE001
-        logger.debug("Failed %s %s (%dd): %s", dest_code, depart_str, duration, exc)
-        return None
-
-    if not flights:
-        return None
-
-    # Filter flights with valid positive price and pick the cheapest
-    priced = [f for f in flights if f.price is not None and f.price > 0]
-    if not priced:
-        return None
-
-    cheapest = min(priced, key=lambda f: f.price)
-    first_leg = cheapest.legs[0] if cheapest.legs else None
-
-    airline_code = ""
-    flight_no = ""
-    dep_time = ""
-    arr_time = ""
-    if first_leg is not None:
-        airline_code = getattr(first_leg.airline, "name", "").lstrip("_")
-        fn = (first_leg.flight_number or "").strip()
-        flight_no = f"{airline_code} {fn}".strip() if fn else airline_code
-        if first_leg.departure_datetime:
-            dep_time = first_leg.departure_datetime.strftime("%H:%M")
-        if first_leg.arrival_datetime:
-            arr_time = first_leg.arrival_datetime.strftime("%H:%M")
-
-    airline_name = cheapest.primary_airline_name or (
-        getattr(cheapest.primary_airline, "value", "") if cheapest.primary_airline else airline_code
-    )
-
-    booking_url = page_url(build_tfs(filters), CURRENCY, LANGUAGE, COUNTRY)
-
-    return {
-        "dest": dest_code,
-        "depart_date": depart_str,
-        "return_date": return_str,
-        "duration": duration,
-        "price": int(round(cheapest.price)),
-        "airline": airline_name or "未知航空",
-        "airline_code": airline_code,
-        "flight_no": flight_no,
-        "dep_time": dep_time,
-        "arr_time": arr_time,
-        "flight_minutes": int(cheapest.duration) if cheapest.duration else None,
-        "url": booking_url,
+def fetch_calendar_for_route(
+    api_key: str,
+    dest_code: str,
+    duration: int,
+    start_date: date,
+    end_date: date,
+    session: requests.Session,
+) -> list[dict[str, Any]]:
+    """Call SerpApi google_flights_calendar for one (dest, duration) across [start_date, end_date]."""
+    params = {
+        "engine": "google_flights_calendar",
+        "api_key": api_key,
+        "departure_id": ORIGIN_CODE,
+        "arrival_id": dest_code,
+        "type": "1",              # 1 = Round trip
+        "stops": "1",             # 1 = Nonstop only
+        "travel_class": "1",      # 1 = Economy
+        "adults": "1",
+        "round_trip_days": str(duration),
+        "date_range_start": start_date.isoformat(),
+        "date_range_end": end_date.isoformat(),
+        "currency": CURRENCY,
+        "hl": HL,
+        "gl": GL,
     }
+
+    last_err: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            resp = session.get(SERPAPI_ENDPOINT, params=params, timeout=45)
+            resp.raise_for_status()
+            body = resp.json()
+            if "error" in body:
+                raise RuntimeError(f"SerpApi error: {body['error']}")
+
+            raw_prices = body.get("prices") or body.get("calendar") or []
+            deals: list[dict[str, Any]] = []
+            for item in raw_prices:
+                if not isinstance(item, dict):
+                    continue
+                dep = item.get("outbound_date") or item.get("departure_date") or item.get("date")
+                if not dep or not isinstance(dep, str):
+                    continue
+                try:
+                    dep_dt = date.fromisoformat(dep[:10])
+                except ValueError:
+                    continue
+                if dep_dt < start_date or dep_dt > end_date:
+                    continue
+
+                ret = item.get("return_date")
+                if not ret or not isinstance(ret, str):
+                    ret = (dep_dt + timedelta(days=duration)).isoformat()
+                else:
+                    ret = ret[:10]
+
+                price = parse_price(item)
+                if price is None:
+                    continue
+
+                is_low = bool(item.get("low_price") or item.get("is_lowest_price"))
+                deals.append({
+                    "dest": dest_code,
+                    "depart_date": dep[:10],
+                    "return_date": ret,
+                    "duration": duration,
+                    "price": price,
+                    "low_price": is_low,
+                    "airline": "Google Flights 直航最低價",
+                    "airline_code": "",
+                    "flight_no": "超值低價" if is_low else "直航來回",
+                    "dep_time": "",
+                    "arr_time": "",
+                    "flight_minutes": None,
+                    "url": build_google_flights_url(dest_code, dep[:10], ret),
+                })
+
+            logger.info(
+                "Fetched %s (%d days): %d dated fares",
+                dest_code,
+                duration,
+                len(deals),
+            )
+            return deals
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            logger.warning(
+                "Attempt %d/3 failed for %s (%dd): %s",
+                attempt,
+                dest_code,
+                duration,
+                exc,
+            )
+            if attempt < 3:
+                time.sleep(2 * attempt)
+
+    logger.error("Giving up on %s (%dd): %s", dest_code, duration, last_err)
+    return []
+
+
+def load_existing_deals(min_depart_date: date, max_depart_date: date) -> list[dict[str, Any]]:
+    """Load valid non-expired deals from existing public/data.json for smart rotation merging."""
+    if not DATA_JSON_PATH.exists():
+        return []
+    try:
+        old = json.loads(DATA_JSON_PATH.read_text(encoding="utf-8"))
+        kept: list[dict[str, Any]] = []
+        for d in old.get("deals", []):
+            dep = d.get("depart_date")
+            if not dep:
+                continue
+            try:
+                dep_dt = date.fromisoformat(dep[:10])
+            except ValueError:
+                continue
+            if min_depart_date <= dep_dt <= max_depart_date:
+                kept.append(d)
+        return kept
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Could not load existing data.json for merge: %s", exc)
+        return []
 
 
 def render_html(payload: dict[str, Any]) -> None:
@@ -192,7 +244,6 @@ def render_html(payload: dict[str, Any]) -> None:
 
     template = TEMPLATE_HTML_PATH.read_text(encoding="utf-8")
     embedded_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    # Escape </script> if it ever appeared in strings
     embedded_json = embedded_json.replace("</", "<\\/")
 
     placeholder = "/*__FLIGHT_DATA_PLACEHOLDER__*/"
@@ -205,69 +256,107 @@ def render_html(payload: dict[str, Any]) -> None:
     logger.info("Rendered HTML dashboard -> %s", INDEX_HTML_PATH)
 
 
-def run_scrape(days: int, max_workers: int, destinations: list[str], durations: list[int]) -> dict[str, Any]:
-    """Execute concurrent flight price sweep and return the structured dataset."""
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch cheapest HKG -> Japan direct flights via SerpApi.")
+    parser.add_argument("--days", type=int, default=90, help="Number of departure days to scan (default: 90)")
+    parser.add_argument(
+        "--mode",
+        choices=["auto", "full"],
+        default="auto",
+        help="auto = odd/even duration rotation (8 calls/day, fits 250/mo free tier); full = all 5-8 days (16 calls)",
+    )
+    parser.add_argument(
+        "--destinations",
+        type=str,
+        default="FUK,KIX,NRT,HND",
+        help="Comma-separated destination IATA codes (default: FUK,KIX,NRT,HND)",
+    )
+    parser.add_argument(
+        "--api-key",
+        type=str,
+        default=None,
+        help="SerpApi API key (defaults to SERPAPI_API_KEY env var)",
+    )
+    args = parser.parse_args()
+
+    api_key = (args.api_key or os.environ.get("SERPAPI_API_KEY") or "").strip()
+    if not api_key:
+        logger.error("Missing SERPAPI_API_KEY environment variable (or --api-key).")
+        return 1
+
+    dest_list = [d.strip().upper() for d in args.destinations.split(",") if d.strip()]
+    for code in dest_list:
+        if code not in DESTINATIONS:
+            logger.error("Unsupported destination code: %s", code)
+            return 1
+
     now_hkt = datetime.now(HKT)
     start_date = now_hkt.date() + timedelta(days=1)
-    end_date = start_date + timedelta(days=days - 1)
+    end_date = start_date + timedelta(days=args.days - 1)
 
-    tasks: list[tuple[str, date, int]] = []
-    for dest_code in destinations:
-        for offset in range(days):
-            dep = start_date + timedelta(days=offset)
-            for dur in durations:
-                tasks.append((dest_code, dep, dur))
+    if args.mode == "full":
+        durations_to_fetch = list(ALL_DURATIONS)
+    else:
+        # Odd day of month -> [5, 7], Even day -> [6, 8] (8 calls/day = 240/month)
+        durations_to_fetch = [5, 7] if (now_hkt.day % 2 == 1) else [6, 8]
 
-    total_tasks = len(tasks)
     logger.info(
-        "Starting sweep: %d queries (%s | %s to %s | durations %s | workers=%d)",
-        total_tasks,
-        ",".join(destinations),
+        "Starting SerpApi calendar sweep (mode=%s): dests=%s | durations=%s | %s to %s (%d API calls)",
+        args.mode,
+        ",".join(dest_list),
+        durations_to_fetch,
         start_date.isoformat(),
         end_date.isoformat(),
-        durations,
-        max_workers,
+        len(dest_list) * len(durations_to_fetch),
     )
 
     t0 = time.monotonic()
-    deals: list[dict[str, Any]] = []
-    completed = 0
+    fresh_deals: list[dict[str, Any]] = []
+    api_calls_ok = 0
+    total_api_calls = len(dest_list) * len(durations_to_fetch)
 
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        future_map = {
-            pool.submit(fetch_one_pair, dest_code, dep, dur): (dest_code, dep, dur)
-            for dest_code, dep, dur in tasks
-        }
-        for fut in as_completed(future_map):
-            completed += 1
-            try:
-                result = fut.result()
-                if result is not None:
-                    deals.append(result)
-            except Exception as exc:  # noqa: BLE001
-                logger.debug("Task error: %s", exc)
-
-            if completed % 100 == 0 or completed == total_tasks:
-                elapsed = time.monotonic() - t0
-                logger.info(
-                    "Progress: %d/%d (%.0f%%) | deals found: %d | elapsed: %.1fs",
-                    completed,
-                    total_tasks,
-                    completed / total_tasks * 100,
-                    len(deals),
-                    elapsed,
+    with requests.Session() as session:
+        for dest_code in dest_list:
+            for dur in durations_to_fetch:
+                batch = fetch_calendar_for_route(
+                    api_key=api_key,
+                    dest_code=dest_code,
+                    duration=dur,
+                    start_date=start_date,
+                    end_date=end_date,
+                    session=session,
                 )
+                if batch:
+                    api_calls_ok += 1
+                    fresh_deals.extend(batch)
 
     elapsed_total = round(time.monotonic() - t0, 1)
 
-    # Sort all deals cheapest first, then earliest departure date
-    deals.sort(key=lambda d: (d["price"], d["depart_date"], d["duration"]))
+    if not fresh_deals:
+        logger.error("No deals fetched from SerpApi. Preserving existing %s.", DATA_JSON_PATH)
+        return 1
 
-    # Build destination summaries
+    # Merge with cached non-expired deals from durations not fetched today (when in auto mode)
+    merged_map: dict[tuple[str, str, int], dict[str, Any]] = {}
+    if args.mode == "auto":
+        old_deals = load_existing_deals(start_date, end_date)
+        for d in old_deals:
+            if d.get("dest") in dest_list and d.get("duration") in ALL_DURATIONS:
+                key = (d["dest"], d["depart_date"], int(d["duration"]))
+                merged_map[key] = d
+
+    # Fresh deals always overwrite cached ones
+    for d in fresh_deals:
+        key = (d["dest"], d["depart_date"], int(d["duration"]))
+        merged_map[key] = d
+
+    all_deals = list(merged_map.values())
+    all_deals.sort(key=lambda d: (d["price"], d["depart_date"], d["duration"]))
+
     dest_summaries: dict[str, dict[str, Any]] = {}
-    for code in destinations:
+    for code in dest_list:
         info = DESTINATIONS[code]
-        code_deals = [d for d in deals if d["dest"] == code]
+        code_deals = [d for d in all_deals if d["dest"] == code]
         prices = [d["price"] for d in code_deals]
         dest_summaries[code] = {
             "code": code,
@@ -281,77 +370,42 @@ def run_scrape(days: int, max_workers: int, destinations: list[str], durations: 
             "cheapest": code_deals[0] if code_deals else None,
         }
 
-    return {
+    expected_slots = len(dest_list) * args.days * len(ALL_DURATIONS)
+    payload: dict[str, Any] = {
         "generated_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "generated_at_iso": now_hkt.isoformat(),
         "origin": ORIGIN_CODE,
         "currency": CURRENCY,
+        "source": "SerpApi Google Flights Calendar",
         "window": {
             "from": start_date.isoformat(),
             "to": end_date.isoformat(),
-            "days": days,
-            "durations": durations,
+            "days": args.days,
+            "durations": ALL_DURATIONS,
+            "refreshed_durations": durations_to_fetch,
         },
         "stats": {
-            "total_queries": total_tasks,
-            "succeeded_deals": len(deals),
-            "coverage_pct": round(len(deals) / total_tasks * 100, 1) if total_tasks else 0.0,
+            "total_queries": total_api_calls,
+            "succeeded_api_calls": api_calls_ok,
+            "succeeded_deals": len(all_deals),
+            "coverage_pct": round(len(all_deals) / expected_slots * 100, 1) if expected_slots else 0.0,
             "elapsed_seconds": elapsed_total,
         },
         "destinations": dest_summaries,
-        "deals": deals,
+        "deals": all_deals,
     }
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Fetch cheapest HKG -> Japan direct flights.")
-    parser.add_argument("--days", type=int, default=90, help="Number of departure days to scan (default: 90)")
-    parser.add_argument("--workers", type=int, default=8, help="Concurrent worker threads (default: 8)")
-    parser.add_argument(
-        "--destinations",
-        type=str,
-        default="FUK,KIX,NRT,HND",
-        help="Comma-separated destination IATA codes (default: FUK,KIX,NRT,HND)",
-    )
-    parser.add_argument(
-        "--durations",
-        type=str,
-        default="5,6,7,8",
-        help="Comma-separated trip lengths in days (default: 5,6,7,8)",
-    )
-    args = parser.parse_args()
-
-    dest_list = [d.strip().upper() for d in args.destinations.split(",") if d.strip()]
-    for code in dest_list:
-        if code not in DESTINATIONS:
-            logger.error("Unsupported destination code: %s", code)
-            return 1
-
-    dur_list = [int(x.strip()) for x in args.durations.split(",") if x.strip()]
-
-    payload = run_scrape(
-        days=args.days,
-        max_workers=args.workers,
-        destinations=dest_list,
-        durations=dur_list,
-    )
-
-    # Protect against catastrophic network failure wiping out previous good data
-    min_acceptable = max(1, int(payload["stats"]["total_queries"] * 0.05))
-    if len(payload["deals"]) < min_acceptable:
-        if DATA_JSON_PATH.exists():
-            logger.error(
-                "Only %d deals fetched (< %d threshold). Preserving existing %s.",
-                len(payload["deals"]),
-                min_acceptable,
-                DATA_JSON_PATH,
-            )
-            return 1
-        logger.warning("Low deal count (%d), writing anyway since no previous data exists.", len(payload["deals"]))
 
     PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     DATA_JSON_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    logger.info("Saved JSON data -> %s (%d deals)", DATA_JSON_PATH, len(payload["deals"]))
+    logger.info(
+        "Saved JSON data -> %s (%d total deals, %d fresh, %d/%d API calls ok, %.1fs)",
+        DATA_JSON_PATH,
+        len(all_deals),
+        len(fresh_deals),
+        api_calls_ok,
+        total_api_calls,
+        elapsed_total,
+    )
 
     render_html(payload)
     return 0

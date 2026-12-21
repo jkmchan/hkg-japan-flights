@@ -838,14 +838,20 @@
             })
             .join("");
 
-        // Airline select
+        // Airline select (hide if calendar mode only has a single generic label)
         const airSel = document.getElementById("airlineSelect");
         const airlines = Array.from(new Set(DATA.deals.map((d) => d.airline).filter(Boolean))).sort();
-        airSel.innerHTML =
-          `<option value="ALL">全部航空公司 (${airlines.length})</option>` +
-          airlines
-            .map((a) => `<option value="${a}" ${state.airline === a ? "selected" : ""}>${a}</option>`)
-            .join("");
+        if (airlines.length <= 1) {
+          airSel.style.display = "none";
+          state.airline = "ALL";
+        } else {
+          airSel.style.display = "";
+          airSel.innerHTML =
+            `<option value="ALL">全部航空公司 (${airlines.length})</option>` +
+            airlines
+              .map((a) => `<option value="${a}" ${state.airline === a ? "selected" : ""}>${a}</option>`)
+              .join("");
+        }
 
         document.getElementById("sortSelect").value = state.sort;
       }
