@@ -560,6 +560,160 @@
       gap: 10px;
     }
 
+    /* Main App Tabs */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .tabs-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px 18px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: #0f172a;
+      border-bottom-color: #2563eb;
+    }
+    .tab-btn.tab-hx.active {
+      color: #be123c;
+      border-bottom-color: #e11d48;
+    }
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .tab-btn.tab-hx .tab-badge {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* HXciting Tuesday Tab */
+    .hx-hero {
+      background: linear-gradient(135deg, #881337 0%, #be123c 55%, #e11d48 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .hx-hero h2 {
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .hx-banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hx-hero-sub {
+      font-size: 13px;
+      color: #ffe4e6;
+    }
+    .btn-hx-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #be123c;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn-hx-cta:hover {
+      background: #fff1f2;
+      transform: translateY(-1px);
+    }
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      min-width: 190px;
+    }
+    .jp-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .hx-dir-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hx-dir-from { background: #eff6ff; color: #1d4ed8; }
+    .hx-dir-to { background: #f3e8ff; color: #7e22ce; }
+    .hx-note-box {
+      margin-top: 14px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
     @media (max-width: 640px) {
       .hero { padding: 22px 16px 26px; }
       main { padding: 18px 14px 48px; }
@@ -586,7 +740,20 @@
     </div>
   </header>
 
+  <nav class="tabs-bar" aria-label="主要功能分頁">
+    <div class="tabs-inner">
+      <button type="button" class="tab-btn active" id="tabBtnJapan" data-tab="japan">
+        ✈️ 日本 4 機場 90 天票價雷達
+      </button>
+      <button type="button" class="tab-btn tab-hx" id="tabBtnHx" data-tab="hxciting">
+        🔥 香港航空・周二激賞飛 (HXciting)
+        <span class="tab-badge tabular" id="hxTabBadge">—</span>
+      </button>
+    </div>
+  </nav>
+
   <main class="container">
+    <div class="tab-panel active" id="panelJapan">
     <!-- 1. Airport Summary Cards -->
     <div class="section-head">
       <h2 class="section-title">✈️ 四大機場最平票價摘要</h2>
@@ -660,6 +827,63 @@
         <button type="button" class="btn-more" id="loadMoreBtn">載入更多機票</button>
       </div>
     </section>
+    </div><!-- /#panelJapan -->
+
+    <div class="tab-panel" id="panelHxciting">
+      <section class="hx-hero">
+        <div>
+          <div class="hx-banner-pill" id="hxBannerText">🔥 逢周二 00:00 至 23:59 (香港時間) 限時開售</div>
+          <h2>香港航空・周二激賞飛 (HXciting Tuesday)</h2>
+          <p class="hx-hero-sub" id="hxMetaSub">逢星期二 00:15 AM 及每日 10:00 AM (HKT) 自動從港航官方頁面同步最新激賞航線</p>
+        </div>
+        <a class="btn-hx-cta" id="hxOfficialLink" href="https://content.hongkongairlines.com/zh_HK/campaign/HXciting" target="_blank" rel="noopener noreferrer">
+          前往香港航空官網搶購 ↗
+        </a>
+      </section>
+
+      <section class="filter-panel" aria-label="周二激賞飛篩選" style="margin-top:0;margin-bottom:18px;">
+        <div class="filter-row">
+          <span class="filter-label">優惠類別</span>
+          <div class="pill-group" id="hxSectionPills"></div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">快速篩選</span>
+          <button type="button" class="pill" id="hxJapanToggle">🇯🇵 只看日本航點</button>
+          <input type="search" id="hxSearchInput" class="search-input" placeholder="搜尋城市（如：沖繩、台北、大阪）" aria-label="搜尋城市" />
+          <select id="hxSortSelect" class="select-input" aria-label="排序方式">
+            <option value="price">排序：最平淨價優先</option>
+            <option value="default">排序：官方原定順序</option>
+          </select>
+          <button type="button" class="btn-reset" id="hxResetBtn">重設篩選</button>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <h2 class="section-title">🎫 當期折扣機票一覽 <span class="section-note" id="hxResultCount"></span></h2>
+        <span class="section-note">顯示價格為機票淨價（未連稅項及燃油附加費）</span>
+      </div>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>航線 / 票種</th>
+              <th>目的地 / 出發地</th>
+              <th>旅遊日期</th>
+              <th>艙位 / 子艙位</th>
+              <th>機票淨價 (HKD)</th>
+              <th>特別條件</th>
+            </tr>
+          </thead>
+          <tbody id="hxDealsBody"></tbody>
+        </table>
+      </section>
+
+      <div class="hx-note-box">
+        <strong>💡 搶票備註：</strong>香港航空「周二激賞飛（HXciting）」逢星期二凌晨 00:00 至 23:59（香港時間）限時 24 小時開賣，適用於<strong>香港航空手機版網站、手機 App 及微信小程序</strong>。表格所示為官方公佈之機票淨價（未含稅項、機場建設費及燃油附加費），一般經濟艙票價多已包含 1 件 23kg 寄艙行李，實際條款與座位供應以港航預訂頁為準。
+      </div>
+    </div><!-- /#panelHxciting -->
   </main>
 
   <footer>
@@ -1100,14 +1324,175 @@
             console.error("Failed to load data.json", err);
           }
         }
-        if (!DATA || !DATA.deals) {
+        if (DATA && DATA.deals) {
+          bindEvents();
+          renderHero();
+          renderAll();
+        } else {
           document.getElementById("dealsBody").innerHTML =
             `<tr><td colspan="8" class="empty-state">尚未有票價資料，請先執行抓價腳本。</td></tr>`;
+        }
+        await initHxciting();
+        initTabs();
+      }
+
+      // ---- Tabs & HXciting Tuesday Monitor ----
+      const hxState = {
+        section: "ALL",
+        japanOnly: false,
+        query: "",
+        sort: "price",
+      };
+      let HX_DATA = window.__HXCITING_DATA__ && window.__HXCITING_DATA__.deals ? window.__HXCITING_DATA__ : null;
+
+      function switchTab(tabName) {
+        const isHx = tabName === "hxciting";
+        document.getElementById("tabBtnJapan").classList.toggle("active", !isHx);
+        document.getElementById("tabBtnHx").classList.toggle("active", isHx);
+        document.getElementById("panelJapan").classList.toggle("active", !isHx);
+        document.getElementById("panelHxciting").classList.toggle("active", isHx);
+        if (history.replaceState) {
+          history.replaceState(null, "", isHx ? "#hxciting" : "#japan");
+        }
+      }
+
+      function initTabs() {
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+        if (window.location.hash === "#hxciting") {
+          switchTab("hxciting");
+        }
+      }
+
+      function renderHxFilters() {
+        const pills = document.getElementById("hxSectionPills");
+        const sections = (HX_DATA && HX_DATA.sections) || [];
+        const total = (HX_DATA && HX_DATA.total_deals) || 0;
+        const opts = [
+          { id: "ALL", label: `全部優惠 (${total})` },
+          ...sections.map((s) => ({ id: s.id, label: `${s.title} (${s.count})` })),
+        ];
+        pills.innerHTML = opts
+          .map(
+            (o) =>
+              `<button type="button" class="pill ${hxState.section === o.id ? "active" : ""}" data-sec="${o.id}">${o.label}</button>`
+          )
+          .join("");
+        pills.querySelectorAll(".pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            hxState.section = btn.dataset.sec;
+            renderHxFilters();
+            renderHxTable();
+          });
+        });
+
+        const jpBtn = document.getElementById("hxJapanToggle");
+        const jpCount = (HX_DATA && HX_DATA.japan_deals) || 0;
+        jpBtn.textContent = `🇯🇵 只看日本航點 (${jpCount})`;
+        jpBtn.classList.toggle("active", hxState.japanOnly);
+      }
+
+      function renderHxTable() {
+        const tbody = document.getElementById("hxDealsBody");
+        const countEl = document.getElementById("hxResultCount");
+        if (!HX_DATA || !HX_DATA.deals || !HX_DATA.deals.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">暫時未有香港航空「周二激賞飛」優惠資料，請稍後再試或直接前往港航官網查看。</td></tr>`;
+          countEl.textContent = "";
           return;
         }
-        bindEvents();
-        renderHero();
-        renderAll();
+
+        const q = hxState.query.trim().toLowerCase();
+        let rows = HX_DATA.deals.filter((d) => {
+          if (hxState.section !== "ALL" && d.section_id !== hxState.section) return false;
+          if (hxState.japanOnly && !d.is_japan) return false;
+          if (q && !d.city.toLowerCase().includes(q) && !(d.conditions || "").toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (hxState.sort === "price") {
+          rows = [...rows].sort((a, b) => a.price - b.price);
+        }
+
+        countEl.textContent = `（共 ${rows.length} 條航線）`;
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">找不到符合條件的周二激賞飛優惠，請嘗試重設篩選。</td></tr>`;
+          return;
+        }
+
+        const minP = Math.min(...rows.map((r) => r.price));
+        tbody.innerHTML = rows
+          .map((d, idx) => {
+            const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+            const dirClass = d.direction === "from_hk" ? "hx-dir-from" : "hx-dir-to";
+            const isCheap = d.price <= minP * 1.15;
+            return `
+              <tr>
+                <td><span class="rank-badge tabular ${rankClass}">${idx + 1}</span></td>
+                <td><span class="hx-dir-badge ${dirClass}">${d.section_title}</span></td>
+                <td>
+                  <strong>${d.city}</strong>
+                  ${d.is_japan ? `<span class="jp-tag">🇯🇵 日本</span>` : ""}
+                </td>
+                <td class="tabular">${d.date_from} → ${d.date_to}</td>
+                <td>${d.cabin || "—"}</td>
+                <td class="price-cell tabular ${isCheap ? "is-cheap" : ""}">${d.price_text || fmtPrice(d.price)}</td>
+                <td>${d.conditions ? d.conditions : `<span class="section-note">—</span>`}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      async function initHxciting() {
+        if (!HX_DATA) {
+          try {
+            const resp = await fetch("./hxciting.json", { cache: "no-store" });
+            if (resp.ok) HX_DATA = await resp.json();
+          } catch (err) {
+            console.error("Failed to load hxciting.json", err);
+          }
+        }
+
+        const badge = document.getElementById("hxTabBadge");
+        if (HX_DATA && HX_DATA.deals) {
+          badge.textContent = `${HX_DATA.total_deals} 筆`;
+          document.getElementById("hxBannerText").textContent = `🔥 ${HX_DATA.promo_banner || "逢周二限時優惠"}`;
+          document.getElementById("hxMetaSub").textContent =
+            `最後同步時間：${HX_DATA.fetched_at_hkt || "—"} · 共收錄 ${HX_DATA.total_deals} 筆折扣航線（含 ${HX_DATA.japan_deals} 筆日本航點）· 逢星期二 00:15 AM & 每日 10:00 AM 自動更新`;
+          if (HX_DATA.source_url) {
+            document.getElementById("hxOfficialLink").href = HX_DATA.source_url;
+          }
+        } else {
+          badge.textContent = "0";
+        }
+
+        document.getElementById("hxJapanToggle").addEventListener("click", () => {
+          hxState.japanOnly = !hxState.japanOnly;
+          renderHxFilters();
+          renderHxTable();
+        });
+        document.getElementById("hxSearchInput").addEventListener("input", (e) => {
+          hxState.query = e.target.value;
+          renderHxTable();
+        });
+        document.getElementById("hxSortSelect").addEventListener("change", (e) => {
+          hxState.sort = e.target.value;
+          renderHxTable();
+        });
+        document.getElementById("hxResetBtn").addEventListener("click", () => {
+          hxState.section = "ALL";
+          hxState.japanOnly = false;
+          hxState.query = "";
+          hxState.sort = "price";
+          document.getElementById("hxSearchInput").value = "";
+          document.getElementById("hxSortSelect").value = "price";
+          renderHxFilters();
+          renderHxTable();
+        });
+
+        renderHxFilters();
+        renderHxTable();
       }
 
       init();
