@@ -614,7 +614,124 @@
       background: #ffe4e6;
       color: #be123c;
     }
+    .tab-btn.tab-gba.active {
+      color: #0369a1;
+      border-bottom-color: #0284c7;
+    }
+    .tab-btn.tab-gba .tab-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
     .tab-panel { display: none; }
+
+    /* Greater Bay Airlines Tab */
+    .gba-hero {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .gba-hero h2 {
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .gba-hero-sub { font-size: 13px; color: #e0f2fe; }
+    .btn-gba-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #0369a1;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .btn-gba-cta:hover { background: #f0f9ff; }
+    .gba-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .gba-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gba-card.highlight {
+      border-color: #7dd3fc;
+      background: #fcfdff;
+    }
+    .gba-cat {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0369a1;
+      width: fit-content;
+    }
+    .gba-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .gba-summary {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.55;
+    }
+    .promo-code-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      border: 1px dashed #f59e0b;
+      color: #92400e;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .code-chip:hover { background: #fde68a; }
+    .gba-dates {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .gba-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .tab-panel.active { display: block; }
 
     /* HXciting Tuesday Tab */
@@ -748,6 +865,10 @@
       <button type="button" class="tab-btn tab-hx" id="tabBtnHx" data-tab="hxciting">
         🔥 香港航空・周二激賞飛 (HXciting)
         <span class="tab-badge tabular" id="hxTabBadge">—</span>
+      </button>
+      <button type="button" class="tab-btn tab-gba" id="tabBtnGba" data-tab="gba">
+        🔵 大灣區航空・最新優惠 (GBA)
+        <span class="tab-badge tabular" id="gbaTabBadge">—</span>
       </button>
     </div>
   </nav>
@@ -884,6 +1005,30 @@
         <strong>💡 搶票備註：</strong>香港航空「周二激賞飛（HXciting）」逢星期二凌晨 00:00 至 23:59（香港時間）限時 24 小時開賣，適用於<strong>香港航空手機版網站、手機 App 及微信小程序</strong>。表格所示為官方公佈之機票淨價（未含稅項、機場建設費及燃油附加費），一般經濟艙票價多已包含 1 件 23kg 寄艙行李，實際條款與座位供應以港航預訂頁為準。
       </div>
     </div><!-- /#panelHxciting -->
+
+    <div class="tab-panel" id="panelGba">
+      <section class="gba-hero">
+        <div>
+          <div class="hx-banner-pill">🔵 不定期快閃折扣・優惠碼・多數已包 20kg 寄艙行李</div>
+          <h2>大灣區航空・最新優惠與推廣碼 (Greater Bay Airlines)</h2>
+          <p class="gba-hero-sub" id="gbaMetaSub">每日自動掃描大灣區航空官網最新上架的快閃促銷、信用卡折扣及優惠碼</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn-gba-cta" id="gbaCouponLink" href="https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/coupon-landing-page.html" target="_blank" rel="noopener noreferrer">
+            前往優惠券中心 ↗
+          </a>
+        </div>
+      </section>
+
+      <section class="filter-panel" aria-label="大灣區航空篩選" style="margin-top:0;margin-bottom:18px;">
+        <div class="filter-row">
+          <span class="filter-label">優惠類別</span>
+          <div class="pill-group" id="gbaCatPills"></div>
+        </div>
+      </section>
+
+      <section class="gba-grid" id="gbaGrid"></section>
+    </div><!-- /#panelGba -->
   </main>
 
   <footer>
@@ -1333,6 +1478,7 @@
             `<tr><td colspan="8" class="empty-state">尚未有票價資料，請先執行抓價腳本。</td></tr>`;
         }
         await initHxciting();
+        await initGba();
         initTabs();
       }
 
@@ -1346,13 +1492,18 @@
       let HX_DATA = window.__HXCITING_DATA__ && window.__HXCITING_DATA__.deals ? window.__HXCITING_DATA__ : null;
 
       function switchTab(tabName) {
-        const isHx = tabName === "hxciting";
-        document.getElementById("tabBtnJapan").classList.toggle("active", !isHx);
-        document.getElementById("tabBtnHx").classList.toggle("active", isHx);
-        document.getElementById("panelJapan").classList.toggle("active", !isHx);
-        document.getElementById("panelHxciting").classList.toggle("active", isHx);
+        const tabs = [
+          { name: "japan", btn: "tabBtnJapan", panel: "panelJapan" },
+          { name: "hxciting", btn: "tabBtnHx", panel: "panelHxciting" },
+          { name: "gba", btn: "tabBtnGba", panel: "panelGba" },
+        ];
+        tabs.forEach((t) => {
+          const active = t.name === tabName;
+          document.getElementById(t.btn).classList.toggle("active", active);
+          document.getElementById(t.panel).classList.toggle("active", active);
+        });
         if (history.replaceState) {
-          history.replaceState(null, "", isHx ? "#hxciting" : "#japan");
+          history.replaceState(null, "", "#" + tabName);
         }
       }
 
@@ -1360,8 +1511,9 @@
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => switchTab(btn.dataset.tab));
         });
-        if (window.location.hash === "#hxciting") {
-          switchTab("hxciting");
+        const h = window.location.hash.replace("#", "");
+        if (h === "hxciting" || h === "gba") {
+          switchTab(h);
         }
       }
 
@@ -1493,6 +1645,115 @@
 
         renderHxFilters();
         renderHxTable();
+      }
+
+      // ---- Greater Bay Airlines Promotions ----
+      const gbaState = { cat: "ALL" };
+      let GBA_DATA = window.__GBA_DATA__ && window.__GBA_DATA__.promos ? window.__GBA_DATA__ : null;
+
+      function renderGbaFilters() {
+        const pills = document.getElementById("gbaCatPills");
+        const promos = (GBA_DATA && GBA_DATA.promos) || [];
+        const cats = Array.from(new Set(promos.map((p) => p.category)));
+        const opts = [
+          { val: "ALL", label: `全部優惠 (${promos.length})` },
+          { val: "FLIGHT", label: `✈️ 機票 / 信用卡折扣 (${promos.filter((p) => p.is_flight_promo).length})` },
+          ...cats.map((c) => ({ val: c, label: `${c} (${promos.filter((p) => p.category === c).length})` })),
+        ];
+        pills.innerHTML = opts
+          .map(
+            (o) =>
+              `<button type="button" class="pill ${gbaState.cat === o.val ? "active" : ""}" data-cat="${o.val}">${o.label}</button>`
+          )
+          .join("");
+        pills.querySelectorAll(".pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            gbaState.cat = btn.dataset.cat;
+            renderGbaFilters();
+            renderGbaCards();
+          });
+        });
+      }
+
+      function renderGbaCards() {
+        const grid = document.getElementById("gbaGrid");
+        if (!GBA_DATA || !GBA_DATA.promos || !GBA_DATA.promos.length) {
+          grid.innerHTML = `<div class="empty-state">暫時未有大灣區航空推廣資料。</div>`;
+          return;
+        }
+        const items = GBA_DATA.promos.filter((p) => {
+          if (gbaState.cat === "ALL") return true;
+          if (gbaState.cat === "FLIGHT") return p.is_flight_promo;
+          return p.category === gbaState.cat;
+        });
+        if (!items.length) {
+          grid.innerHTML = `<div class="empty-state">此類別暫無進行中優惠。</div>`;
+          return;
+        }
+        grid.innerHTML = items
+          .map((p) => {
+            const codesHtml = (p.promo_codes || []).length
+              ? `<div class="promo-code-row">${p.promo_codes
+                  .map(
+                    (c) =>
+                      `<button type="button" class="code-chip" data-copy="${c}" title="點擊複製優惠碼">🎟️ 優惠碼：${c}（點擊複製）</button>`
+                  )
+                  .join("")}</div>`
+              : "";
+            const datesHtml = (p.date_ranges || []).length
+              ? `<div class="gba-dates tabular">📅 ${p.date_ranges.join(" · ")}</div>`
+              : "";
+            return `
+              <article class="gba-card ${p.is_flight_promo ? "highlight" : ""}">
+                <span class="gba-cat">${p.category}${p.is_japan ? " · 🇯🇵 日本" : ""}</span>
+                <h3>${p.title}</h3>
+                ${codesHtml}
+                ${datesHtml}
+                ${p.summary ? `<p class="gba-summary">${p.summary}</p>` : ""}
+                <div class="gba-footer">
+                  <span class="section-note">${(p.prices || []).length ? "參考價：" + p.prices.slice(0, 3).join(" / ") : "大灣區航空官方優惠"}</span>
+                  <a class="btn-link" href="${p.url}" target="_blank" rel="noopener noreferrer">查看詳情 ↗</a>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".code-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const code = btn.dataset.copy;
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(code).catch(() => {});
+            }
+            const orig = btn.textContent;
+            btn.textContent = `✅ 已複製：${code}`;
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          });
+        });
+      }
+
+      async function initGba() {
+        if (!GBA_DATA) {
+          try {
+            const resp = await fetch("./gba.json", { cache: "no-store" });
+            if (resp.ok) GBA_DATA = await resp.json();
+          } catch (err) {
+            console.error("Failed to load gba.json", err);
+          }
+        }
+        const badge = document.getElementById("gbaTabBadge");
+        if (GBA_DATA && GBA_DATA.promos) {
+          badge.textContent = `${GBA_DATA.total_promos} 項`;
+          document.getElementById("gbaMetaSub").textContent =
+            `最後同步時間：${GBA_DATA.fetched_at_hkt || "—"} · 共發現 ${GBA_DATA.total_promos} 項官方推廣（含 ${GBA_DATA.flight_promos} 項機票 / 信用卡折扣）· 每日自動更新`;
+          if (GBA_DATA.coupon_url) {
+            document.getElementById("gbaCouponLink").href = GBA_DATA.coupon_url;
+          }
+        } else {
+          badge.textContent = "0";
+        }
+        renderGbaFilters();
+        renderGbaCards();
       }
 
       init();

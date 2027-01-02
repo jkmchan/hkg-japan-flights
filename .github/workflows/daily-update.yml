@@ -46,9 +46,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r scripts/requirements.txt
 
-      - name: Fetch Hong Kong Airlines HXciting Tuesday promo (0 SerpApi credits)
+      - name: Fetch Hong Kong Airlines HXciting & Greater Bay Airlines promos (0 SerpApi credits)
         run: |
           python scripts/fetch_hxciting.py --no-render || echo "Warning: HXciting fetch failed, preserving previous data."
+          python scripts/fetch_gba.py --no-render || echo "Warning: GBA fetch failed, preserving previous data."
 
       - name: Fetch 3-month HKG -> Japan flight prices & build HTML
         if: ${{ github.event.schedule != '15 16 * * 1' && github.event.inputs.mode != 'hxciting_only' }}
@@ -68,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data.json public/hxciting.json public/index.html
+          git add public/data.json public/hxciting.json public/gba.json public/index.html
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

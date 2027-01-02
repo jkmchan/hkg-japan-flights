@@ -237,35 +237,10 @@ def load_existing_deals(min_depart_date: date, max_depart_date: date) -> list[di
 
 
 def render_html(payload: dict[str, Any]) -> None:
-    """Inject flight + HXciting JSON into template.html and write public/index.html."""
-    if not TEMPLATE_HTML_PATH.exists():
-        logger.warning("Template not found at %s; skipping HTML render.", TEMPLATE_HTML_PATH)
-        return
-
-    template = TEMPLATE_HTML_PATH.read_text(encoding="utf-8")
-    embedded_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
-    hxciting_path = PUBLIC_DIR / "hxciting.json"
-    hxciting_payload: dict[str, Any] = {}
-    if hxciting_path.exists():
-        try:
-            hxciting_payload = json.loads(hxciting_path.read_text(encoding="utf-8"))
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Could not read hxciting.json: %s", exc)
-    hxciting_json = json.dumps(hxciting_payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
-    placeholder = "/*__FLIGHT_DATA_PLACEHOLDER__*/"
-    if placeholder not in template:
-        raise RuntimeError(f"Placeholder {placeholder!r} not found in {TEMPLATE_HTML_PATH}")
-
-    injected = (
-        f"window.__FLIGHT_DATA__ = {embedded_json};\n"
-        f"    window.__HXCITING_DATA__ = {hxciting_json};"
-    )
-    rendered = template.replace(placeholder, injected)
-    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
-    INDEX_HTML_PATH.write_text(rendered, encoding="utf-8")
-    logger.info("Rendered HTML dashboard -> %s", INDEX_HTML_PATH)
+    """Render combined HTML embedding flight, HXciting, and GBA datasets."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fetch_hxciting
+    fetch_hxciting.render_combined_html()
 
 
 def main() -> int:

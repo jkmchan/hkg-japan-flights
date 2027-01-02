@@ -258,23 +258,24 @@ def fetch_hxciting_page(url: str = HXCITING_URL) -> str:
 
 
 def render_combined_html() -> None:
-    """Render public/index.html embedding both public/data.json and public/hxciting.json."""
+    """Render public/index.html embedding data.json, hxciting.json, and gba.json."""
     if not TEMPLATE_HTML_PATH.exists():
         logger.warning("Template not found at %s; skipping HTML render.", TEMPLATE_HTML_PATH)
         return
 
     template = TEMPLATE_HTML_PATH.read_text(encoding="utf-8")
 
-    flight_payload: dict[str, Any] = {}
-    if DATA_JSON_PATH.exists():
-        flight_payload = json.loads(DATA_JSON_PATH.read_text(encoding="utf-8"))
+    def _load(path: Path) -> dict[str, Any]:
+        if path.exists():
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Could not read %s: %s", path.name, exc)
+        return {}
 
-    hxciting_payload: dict[str, Any] = {}
-    if HXCITING_JSON_PATH.exists():
-        hxciting_payload = json.loads(HXCITING_JSON_PATH.read_text(encoding="utf-8"))
-
-    flight_json = json.dumps(flight_payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    hxciting_json = json.dumps(hxciting_payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    flight_json = json.dumps(_load(DATA_JSON_PATH), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    hxciting_json = json.dumps(_load(HXCITING_JSON_PATH), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    gba_json = json.dumps(_load(PUBLIC_DIR / "gba.json"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     placeholder = "/*__FLIGHT_DATA_PLACEHOLDER__*/"
     if placeholder not in template:
@@ -282,7 +283,8 @@ def render_combined_html() -> None:
 
     injected = (
         f"window.__FLIGHT_DATA__ = {flight_json};\n"
-        f"    window.__HXCITING_DATA__ = {hxciting_json};"
+        f"    window.__HXCITING_DATA__ = {hxciting_json};\n"
+        f"    window.__GBA_DATA__ = {gba_json};"
     )
     rendered = template.replace(placeholder, injected)
     PUBLIC_DIR.mkdir(parents=True, exist_ok=True)

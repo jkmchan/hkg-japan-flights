@@ -1,0 +1,146 @@
+{
+  "fetched_at_hkt": "2027-01-02 11:08 HKT",
+  "fetched_at_iso": "2027-01-02T11:08:58.268496+08:00",
+  "source_url": "https://www.greaterbay-airlines.com/hk/zh_HK.html",
+  "coupon_url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/coupon-landing-page.html",
+  "total_promos": 9,
+  "flight_promos": 5,
+  "promos": [
+    {
+      "slug": "GBA-MNL-SUB-Extra-Baggage-2027",
+      "title": "僱員/僱傭機票優惠",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/GBA-MNL-SUB-Extra-Baggage-2027.html",
+      "category": "機票限時折扣",
+      "priority": 1,
+      "is_flight_promo": true,
+      "is_japan": false,
+      "promo_codes": [
+        "HBLABOR"
+      ],
+      "date_ranges": [],
+      "prices": [
+        "HKD500",
+        "HKD600",
+        "HKD800"
+      ],
+      "summary": "僱員/僱傭機票優惠 大灣區航空 僱員/僱傭機票優惠 免費增量行李"
+    },
+    {
+      "slug": "GBA-New-Year-Eve-Sale",
+      "title": "大灣區航空 跨年優惠 來回/單程機票88折",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/GBA-New-Year-Eve-Sale.html",
+      "category": "機票限時折扣",
+      "priority": 1,
+      "is_flight_promo": true,
+      "is_japan": false,
+      "promo_codes": [
+        "END26SO"
+      ],
+      "date_ranges": [
+        "2026年12月30日 至 2027年1月3日",
+        "2026年12月30日 至 2027年2月2日"
+      ],
+      "prices": [
+        "HKD500",
+        "HKD600",
+        "HKD800"
+      ],
+      "summary": "大灣區航空 跨年優惠 指定航點機票88折 輸入推廣碼【END26SO】預訂指定航點機票即可享折扣優惠"
+    },
+    {
+      "slug": "coupon-landing-page",
+      "title": "優惠券",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/coupon-landing-page.html",
+      "category": "優惠券中心",
+      "priority": 2,
+      "is_flight_promo": true,
+      "is_japan": false,
+      "promo_codes": [],
+      "date_ranges": [],
+      "prices": [],
+      "summary": ""
+    },
+    {
+      "slug": "GBA-CitiBank-15off-Promo-Nov26",
+      "title": "大灣區航空 X Citi卡 – 預訂香港至精選亞洲航點機票享85折優惠",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/GBA-CitiBank-15off-Promo-Nov26.html",
+      "category": "信用卡 / 支付優惠",
+      "priority": 2,
+      "is_flight_promo": true,
+      "is_japan": false,
+      "promo_codes": [],
+      "date_ranges": [
+        "2026年11月30日 至 2027年6月30日",
+        "2026年12月18日 至 2027年1月1日",
+        "2027年1月30日 至 2月9日"
+      ],
+      "prices": [],
+      "summary": "大灣區航空 X Citi卡 – 預訂香港至精選亞洲航點機票享85折優惠 於指定預訂期透過大灣區航空官方網站或手機應用程式，以適用Citi信用卡、扣賬卡或商務卡預訂由香港出發飛往以下精選航點的往返機票，並於結賬時輸入指定優惠券碼，即享85折優惠："
+    },
+    {
+      "slug": "GBA-photo-to-cake",
+      "title": "空中甜蜜驚喜！私人訂製個人化卡通蛋糕  為你慶祝空中每個重要時刻｜個人化、客製化、私人訂製印相平面蛋糕",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/GBA-photo-to-cake.html",
+      "category": "信用卡 / 支付優惠",
+      "priority": 2,
+      "is_flight_promo": true,
+      "is_japan": false,
+      "promo_codes": [],
+      "date_ranges": [],
+      "prices": [],
+      "summary": "GBA 空中甜蜜驚喜！私人訂製個人化卡通蛋糕 為你慶祝空中每個重要時刻｜個人化、客製化、私人訂製印相平面蛋糕"
+    },
+    {
+      "slug": "GBA-Courtyard-by-Marriott-Sapporo-2026",
+      "title": "大灣區航空乘客專享—札幌萬怡酒店早餐住宿計劃優惠",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/GBA-Courtyard-by-Marriott-Sapporo-2026.html",
+      "category": "登機證 / 酒店優惠",
+      "priority": 4,
+      "is_flight_promo": false,
+      "is_japan": true,
+      "promo_codes": [],
+      "date_ranges": [],
+      "prices": [],
+      "summary": "大灣區航空乘客專享—札幌萬怡酒店早餐住宿計劃優惠 憑大灣區航空登機證即可享用特別優惠"
+    },
+    {
+      "slug": "boarding-pass-offers",
+      "title": "登機證優惠",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/boarding-pass-offers.html",
+      "category": "登機證 / 酒店優惠",
+      "priority": 4,
+      "is_flight_promo": false,
+      "is_japan": true,
+      "promo_codes": [],
+      "date_ranges": [],
+      "prices": [],
+      "summary": "乘客專享—PREMIUM OUTLETS® 兌換獨家好禮 乘客專享—札幌萬怡酒店早餐住宿計劃 9 折優惠"
+    },
+    {
+      "slug": "Enjoy-an-extra-15-percent-discount-with-promo-code-at-The-Langham-Shenzhen",
+      "title": "預訂深圳東海朗廷酒店 使用優惠碼享額外八五折",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/Enjoy-an-extra-15-percent-discount-with-promo-code-at-The-Langham-Shenzhen.html",
+      "category": "登機證 / 酒店優惠",
+      "priority": 4,
+      "is_flight_promo": false,
+      "is_japan": false,
+      "promo_codes": [],
+      "date_ranges": [],
+      "prices": [],
+      "summary": "預訂深圳東海朗廷酒店 使用優惠碼享高達額外八五折 大灣區航空乘客優惠禮遇"
+    },
+    {
+      "slug": "GBA-Air-Link",
+      "title": "「經港飛」多式聯運接駁服務",
+      "url": "https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/GBA-Air-Link.html",
+      "category": "其他推廣",
+      "priority": 5,
+      "is_flight_promo": false,
+      "is_japan": false,
+      "promo_codes": [],
+      "date_ranges": [],
+      "prices": [],
+      "summary": "「經港飛」多式聯運接駁服務 「經港飛」— 旅客可享一站式渡輪 /封關巴士及航空服務快捷來往大灣區"
+    }
+  ]
+}
