@@ -867,7 +867,7 @@
         <span class="tab-badge tabular" id="hxTabBadge">—</span>
       </button>
       <button type="button" class="tab-btn tab-gba" id="tabBtnGba" data-tab="gba">
-        🔵 大灣區航空・最新優惠 (GBA)
+        🔵 大灣區航空・特價航班 (GBA)
         <span class="tab-badge tabular" id="gbaTabBadge">—</span>
       </button>
     </div>
@@ -1009,25 +1009,35 @@
     <div class="tab-panel" id="panelGba">
       <section class="gba-hero">
         <div>
-          <div class="hx-banner-pill">🔵 不定期快閃折扣・優惠碼・多數已包 20kg 寄艙行李</div>
-          <h2>大灣區航空・最新優惠與推廣碼 (Greater Bay Airlines)</h2>
-          <p class="gba-hero-sub" id="gbaMetaSub">每日自動掃描大灣區航空官網最新上架的快閃促銷、信用卡折扣及優惠碼</p>
+          <div class="hx-banner-pill">🔵 只顯示機票特價活動・自動過濾酒店/非機票推廣・多數含 20kg 寄艙行李</div>
+          <h2>大灣區航空・特價航班監察 (Greater Bay Airlines)</h2>
+          <p class="gba-hero-sub" id="gbaMetaSub">每日自動掃描大灣區航空官網進行中的特價機票航點、適用日期與推廣碼</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="btn-gba-cta" id="gbaCouponLink" href="https://www.greaterbay-airlines.com/hk/zh_HK/offers/promotions/coupon-landing-page.html" target="_blank" rel="noopener noreferrer">
-            前往優惠券中心 ↗
-          </a>
-        </div>
+        <a class="btn-gba-cta" href="https://www.greaterbay-airlines.com/hk/zh_HK.html" target="_blank" rel="noopener noreferrer">
+          前往大灣區航空訂票 ↗
+        </a>
       </section>
 
-      <section class="filter-panel" aria-label="大灣區航空篩選" style="margin-top:0;margin-bottom:18px;">
-        <div class="filter-row">
-          <span class="filter-label">優惠類別</span>
-          <div class="pill-group" id="gbaCatPills"></div>
-        </div>
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>特價活動 / 折扣</th>
+              <th>特價航點（香港出發）</th>
+              <th>行程</th>
+              <th>預訂期限</th>
+              <th>適用旅遊日期</th>
+              <th>推廣碼</th>
+              <th>訂票</th>
+            </tr>
+          </thead>
+          <tbody id="gbaSalesBody"></tbody>
+        </table>
       </section>
 
-      <section class="gba-grid" id="gbaGrid"></section>
+      <div class="hx-note-box" style="background:#f0f9ff;border-color:#bae6fd;color:#0c4a6e;">
+        <strong>💡 備註：</strong>此分頁僅收錄大灣區航空官網正在進行的<strong>機票折扣／特價航班</strong>（已自動略過酒店、登機證及非機票推廣）。大灣區航空一般公開票價亦已包含在第一個分頁「日本 4 機場 90 天票價雷達」內。
+      </div>
     </div><!-- /#panelGba -->
   </main>
 
@@ -1647,86 +1657,65 @@
         renderHxTable();
       }
 
-      // ---- Greater Bay Airlines Promotions ----
-      const gbaState = { cat: "ALL" };
-      let GBA_DATA = window.__GBA_DATA__ && window.__GBA_DATA__.promos ? window.__GBA_DATA__ : null;
+      // ---- Greater Bay Airlines Discounted Flights ----
+      let GBA_DATA = window.__GBA_DATA__ && window.__GBA_DATA__.sales ? window.__GBA_DATA__ : null;
 
-      function renderGbaFilters() {
-        const pills = document.getElementById("gbaCatPills");
-        const promos = (GBA_DATA && GBA_DATA.promos) || [];
-        const cats = Array.from(new Set(promos.map((p) => p.category)));
-        const opts = [
-          { val: "ALL", label: `全部優惠 (${promos.length})` },
-          { val: "FLIGHT", label: `✈️ 機票 / 信用卡折扣 (${promos.filter((p) => p.is_flight_promo).length})` },
-          ...cats.map((c) => ({ val: c, label: `${c} (${promos.filter((p) => p.category === c).length})` })),
-        ];
-        pills.innerHTML = opts
-          .map(
-            (o) =>
-              `<button type="button" class="pill ${gbaState.cat === o.val ? "active" : ""}" data-cat="${o.val}">${o.label}</button>`
-          )
-          .join("");
-        pills.querySelectorAll(".pill").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            gbaState.cat = btn.dataset.cat;
-            renderGbaFilters();
-            renderGbaCards();
-          });
-        });
-      }
-
-      function renderGbaCards() {
-        const grid = document.getElementById("gbaGrid");
-        if (!GBA_DATA || !GBA_DATA.promos || !GBA_DATA.promos.length) {
-          grid.innerHTML = `<div class="empty-state">暫時未有大灣區航空推廣資料。</div>`;
+      function renderGbaTable() {
+        const tbody = document.getElementById("gbaSalesBody");
+        if (!GBA_DATA || !GBA_DATA.sales || !GBA_DATA.sales.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">大灣區航空官網目前暫無進行中的限時特價航班活動（每日 10:00 AM 會自動重新檢查）。</td></tr>`;
           return;
         }
-        const items = GBA_DATA.promos.filter((p) => {
-          if (gbaState.cat === "ALL") return true;
-          if (gbaState.cat === "FLIGHT") return p.is_flight_promo;
-          return p.category === gbaState.cat;
-        });
-        if (!items.length) {
-          grid.innerHTML = `<div class="empty-state">此類別暫無進行中優惠。</div>`;
-          return;
-        }
-        grid.innerHTML = items
-          .map((p) => {
-            const codesHtml = (p.promo_codes || []).length
-              ? `<div class="promo-code-row">${p.promo_codes
+
+        tbody.innerHTML = GBA_DATA.sales
+          .map((s) => {
+            const destChips = (s.destinations || [])
+              .map(
+                (d) =>
+                  `<span class="dur-badge" style="margin:2px 4px 2px 0;${
+                    d.is_japan ? "background:#fee2e2;color:#b91c1c;" : ""
+                  }">${d.is_japan ? "🇯🇵 " : ""}${d.name}</span>`
+              )
+              .join("");
+
+            const codesHtml = (s.promo_codes || []).length
+              ? s.promo_codes
                   .map(
                     (c) =>
-                      `<button type="button" class="code-chip" data-copy="${c}" title="點擊複製優惠碼">🎟️ 優惠碼：${c}（點擊複製）</button>`
+                      `<button type="button" class="code-chip" data-copy="${c}" title="點擊複製推廣碼">🎟️ ${c}</button>`
                   )
-                  .join("")}</div>`
-              : "";
-            const datesHtml = (p.date_ranges || []).length
-              ? `<div class="gba-dates tabular">📅 ${p.date_ranges.join(" · ")}</div>`
-              : "";
+                  .join(" ")
+              : `<span class="section-note">免碼 / 詳見官網</span>`;
+
             return `
-              <article class="gba-card ${p.is_flight_promo ? "highlight" : ""}">
-                <span class="gba-cat">${p.category}${p.is_japan ? " · 🇯🇵 日本" : ""}</span>
-                <h3>${p.title}</h3>
-                ${codesHtml}
-                ${datesHtml}
-                ${p.summary ? `<p class="gba-summary">${p.summary}</p>` : ""}
-                <div class="gba-footer">
-                  <span class="section-note">${(p.prices || []).length ? "參考價：" + p.prices.slice(0, 3).join(" / ") : "大灣區航空官方優惠"}</span>
-                  <a class="btn-link" href="${p.url}" target="_blank" rel="noopener noreferrer">查看詳情 ↗</a>
-                </div>
-              </article>
+              <tr>
+                <td>
+                  <span class="gba-cat" style="margin-bottom:4px;">${s.discount || "限時特價"}</span><br />
+                  <strong>${s.title}</strong>
+                </td>
+                <td style="max-width:260px;">
+                  ${destChips || `<span class="section-note">詳見官網</span>`}
+                  ${s.oneway_routes ? `<span class="sub-text">單程：${s.oneway_routes}</span>` : ""}
+                </td>
+                <td><span class="dur-badge">${(s.trip_types || []).join(" / ")}</span></td>
+                <td class="tabular">${s.booking_period || "—"}</td>
+                <td class="tabular">
+                  ${s.travel_period || "—"}
+                  ${s.blackout_dates ? `<span class="sub-text">不適用：${s.blackout_dates}</span>` : ""}
+                </td>
+                <td>${codesHtml}</td>
+                <td><a class="btn-link" href="${s.url}" target="_blank" rel="noopener noreferrer">去訂票 ↗</a></td>
+              </tr>
             `;
           })
           .join("");
 
-        grid.querySelectorAll(".code-chip").forEach((btn) => {
+        tbody.querySelectorAll(".code-chip").forEach((btn) => {
           btn.addEventListener("click", () => {
             const code = btn.dataset.copy;
-            if (navigator.clipboard) {
-              navigator.clipboard.writeText(code).catch(() => {});
-            }
+            if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
             const orig = btn.textContent;
-            btn.textContent = `✅ 已複製：${code}`;
+            btn.textContent = `✅ 已複製 ${code}`;
             setTimeout(() => { btn.textContent = orig; }, 1600);
           });
         });
@@ -1742,18 +1731,14 @@
           }
         }
         const badge = document.getElementById("gbaTabBadge");
-        if (GBA_DATA && GBA_DATA.promos) {
-          badge.textContent = `${GBA_DATA.total_promos} 項`;
+        if (GBA_DATA && GBA_DATA.sales) {
+          badge.textContent = `${GBA_DATA.total_sales} 個`;
           document.getElementById("gbaMetaSub").textContent =
-            `最後同步時間：${GBA_DATA.fetched_at_hkt || "—"} · 共發現 ${GBA_DATA.total_promos} 項官方推廣（含 ${GBA_DATA.flight_promos} 項機票 / 信用卡折扣）· 每日自動更新`;
-          if (GBA_DATA.coupon_url) {
-            document.getElementById("gbaCouponLink").href = GBA_DATA.coupon_url;
-          }
+            `最後同步時間：${GBA_DATA.fetched_at_hkt || "—"} · 目前發現 ${GBA_DATA.total_sales} 個進行中的大灣區航空特價機票活動 · 每日自動更新`;
         } else {
           badge.textContent = "0";
         }
-        renderGbaFilters();
-        renderGbaCards();
+        renderGbaTable();
       }
 
       init();
